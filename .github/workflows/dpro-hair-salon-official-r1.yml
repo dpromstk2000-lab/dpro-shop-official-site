@@ -1,0 +1,81 @@
+name: DPRO HAIR SALON 表示区分 OFFICIAL
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: '検査合格後にmainへ反映する（falseは検査のみ）'
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: dpro-hair-salon-distinction-r1
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Guarded display patch and QA
+        shell: bash
+        run: |
+          python3 - <<'PY_PATCH'
+          from pathlib import Path
+          import re,json,subprocess
+
+          def once(s,a,b):
+              assert s.count(a)==1, 'Unexpected source anchor: '+a[:120]
+              return s.replace(a,b,1)
+          def edit(path, fn):
+              p=Path(path); s=p.read_text(encoding='utf-8'); new=fn(s)
+              if new!=s: p.write_text(new,encoding='utf-8')
+              return new
+          def catalog(s):
+              s=once(s,'<h3>美容室</h3><p>LINE予約・美容カルテ・薬剤写真・再来店フォロー</p>','<h3>美容室・理容室（多機能版）</h3><p>HAIR｜予約・美容カルテ・薬剤写真・再来店フォロー</p>')
+              s=once(s,'<h3>美容サロン</h3><p>予約・顧客管理・カルテ・再来店フォロー</p>','<h3>美容サロン（予約簡易版）</h3><p>SALON｜美容室・理容室にも。LINE・電話・店頭予約、スタッフ別予定</p>')
+              return s
+          def hair(s):
+              s=once(s,'<small>DPRO 美容室 LINE｜予約・顧客・カルテ管理型</small></div>','<small>美容室・理容室（多機能版）｜HAIR</small></div><div data-dpro-hair-salon-distinction="r1" style="margin:12px 0 16px;padding:12px 14px;border:1px solid #b9d6c9;border-radius:10px;background:#f1f8f4;color:#164b37;overflow-wrap:anywhere"><strong style="display:block;color:#164b37">美容室・理容室（多機能版）</strong><p style="margin:5px 0;color:#244b3b;font-size:0.9em;line-height:1.6">予約・受付中心で十分な店舗には、SALON（予約簡易版）がおすすめです。</p><a href="salon" style="color:#145d46;font-weight:700;text-decoration:underline">美容サロン（予約簡易版）を見る →</a></div>')
+              s=once(s,'<title>DPRO 美容室 LINE｜予約・顧客・カルテ・再来店管理｜DPRO SHOP</title>','<title>DPRO HAIR｜美容室・理容室（多機能版）｜DPRO SHOP</title>')
+              return s
+          def salon(s):
+              s=once(s,'<small>DPRO 美容サロン LINE｜予約・スタッフ共有・連絡管理型</small></div>','<small>美容サロン（予約簡易版）｜SALON</small></div><div data-dpro-hair-salon-distinction="r1" style="margin:12px 0 16px;padding:12px 14px;border:1px solid #b9d6c9;border-radius:10px;background:#f1f8f4;color:#164b37;overflow-wrap:anywhere"><strong style="display:block;color:#164b37">美容サロン（予約簡易版）</strong><p style="margin:5px 0;color:#244b3b;font-size:0.9em;line-height:1.6">美容カルテ・薬剤・施術写真まで管理したい店舗には、HAIR（多機能版）がおすすめです。</p><a href="hair" style="color:#145d46;font-weight:700;text-decoration:underline">美容室・理容室（多機能版）を見る →</a></div>')
+              s=once(s,'<title>DPRO 美容サロン LINE｜予約・スタッフ共有・連絡管理｜DPRO SHOP</title>','<title>DPRO SALON｜美容サロン（予約簡易版）｜DPRO SHOP</title>')
+              s=once(s,'美容室とは別の、<br><em>美容サロン・複合ビューティーサロン','予約中心で使える、<br><em>美容室・理容室・美容サロン')
+              s=once(s,'特定業種専用のカルテや工程管理を持たず、予約・スタッフ・連絡を中心に使う店舗へ向いています。','美容室・理容室を含む、予約・スタッフ・連絡を中心に使う店舗へ向いています。専門カルテや施術工程管理が必要な場合は専用版をご案内します。')
+              s=once(s,'複数の美容サービスを扱う小規模サロン、1人サロン、まず予約管理から始めたい店舗に向いています。','予約中心の美容室・理容室、複数の美容サービスを扱う小規模サロン、1人サロンに向いています。')
+              s=once(s,'美容室版は美容室固有の運用を扱う専門版です。美容サロン版は、業種を限定せずLINE予約・スタッフ共有・連絡管理を使う汎用版です。','HAIRは美容カルテ・薬剤・施術写真まで扱う多機能版。SALONは美容室・理容室にも使える予約・スタッフ共有中心の簡易版です。')
+              return s
+          if 'HAIR｜予約・美容カルテ' not in Path('systems/index.html').read_text(encoding='utf-8'):
+              edit('systems/index.html',catalog)
+              edit('systems/hair.html',hair)
+              edit('systems/salon.html',salon)
+          for p in ('systems/hair.html','systems/salon.html'):
+              s=Path(p).read_text(encoding='utf-8'); assert s.count('data-dpro-hair-salon-distinction="r1"')==1
+              assert 'lin.ee/YxJGXV6D' in s
+          s=Path('systems/index.html').read_text(encoding='utf-8')
+          assert '美容室・理容室（多機能版）' in s and '美容サロン（予約簡易版）' in s
+          assert '予約・顧客管理・カルテ・再来店フォロー</p>' not in s
+
+          changed=set(subprocess.check_output(['git','diff','--name-only'],text=True).splitlines())
+          assert changed <= {'systems/salon.html', 'systems/hair.html', 'systems/index.html'} ,changed
+          print('PASS: limited changes, guarded source checks; public/authenticated browser QA not performed')
+          PY_PATCH
+          git diff --check
+          git diff --stat
+      - name: Commit verified display files
+        if: ${{ inputs.apply == true }}
+        shell: bash
+        run: |
+          if git diff --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- systems/index.html systems/hair.html systems/salon.html
+          git commit -m 'DPRO: clarify HAIR and SALON product distinction'
+          git push origin HEAD:main
