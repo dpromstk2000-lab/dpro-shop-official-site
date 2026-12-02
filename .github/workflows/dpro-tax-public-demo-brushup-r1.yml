@@ -1,0 +1,165 @@
+name: DPRO TAX V3.7.1 public demo brushup R1
+'on':
+  workflow_dispatch: {}
+  push:
+    branches:
+    - main
+    paths:
+    - .github/workflows/dpro-tax-public-demo-brushup-r1.yml
+permissions:
+  contents: write
+concurrency:
+  group: tax-public-demo-brushup-r1
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: main
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - name: Install browser QA
+      run: |
+        python -m pip install playwright==1.52.0
+        python -m playwright install --with-deps chromium
+    - name: Patch exact source and verify in isolated browser
+      shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p "$RUNNER_TEMP/tax-r1"
+        cat > "$RUNNER_TEMP/tax-r1/calendar.js" <<'TAX_R1_EOF'
+        // TAX-BRUSHUP-R1-20261202; all data remains in the existing in-memory store.
+        let taxCalDate=japanDatePlus(0),taxCalMode='month',taxCalSelected='';
+        function taxAdd(date,n){const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+        function taxRange(date,mode){if(mode==='day')return [date,date];if(mode==='week'){const f=taxAdd(date,-new Date(date+'T00:00:00Z').getUTCDay());return [f,taxAdd(f,6)]}const f=date.slice(0,7)+'-01',a=taxAdd(f,-new Date(f+'T00:00:00Z').getUTCDay());return [a,taxAdd(a,41)]}
+        function taxEvents(){const out=[];OFFICE_NAMES.forEach((name,i)=>{const c=get(name);if(c.visit&&c.reminder!=='canceled')out.push({date:c.visit.slice(0,10),kind:'visit',name,i,text:'訪問 '+c.visit.slice(11,16)+'｜担当 '+c.staff});if(c.visit&&c.reminder==='scheduled')out.push({date:prevDate(c.visit).replaceAll('/','-'),kind:'notice',name,i,text:expiredReminder(c)?'前日通知・時刻経過（未送信）':'前日通知 10:00（模擬）'});const missing=c.documents.filter(d=>d.status==='missing');if(validISODate(c.due)&&missing.length)out.push({date:c.due,kind:'due',name,i,text:'資料期限｜未提出 '+missing.length+'点'+(c.push?'':'（通知OFF）')});});return out.sort((a,b)=>a.date.localeCompare(b.date)||a.kind.localeCompare(b.kind))}
+        function taxUpdateCards(){const e=taxEvents();$('tax-metric-visits').textContent=e.filter(x=>x.kind==='visit'&&x.date>=japanDatePlus(0)).length;$('tax-metric-deadlines').textContent=e.filter(x=>x.kind==='due').length}
+        function taxRender(){if(taxCalMode==='day')taxCalSelected=taxCalDate;const [from,to]=taxRange(taxCalDate,taxCalMode),events=taxEvents(),grid=$('tax-cal-grid');grid.replaceChildren();grid.classList.toggle('tax-single',taxCalMode==='day');$('tax-cal-mode').value=taxCalMode;$('tax-cal-title').textContent=taxCalMode==='month'?taxCalDate.slice(0,4)+'年'+Number(taxCalDate.slice(5,7))+'月':from+(from===to?'':' ～ '+to);const range=events.filter(e=>e.date>=from&&e.date<=to);$('tax-cal-total').textContent='表示期間：'+range.length+'件（訪問・前日通知・未提出資料期限）';if(taxCalMode!=='day')for(const x of ['日','月','火','水','木','金','土']){const h=document.createElement('div');h.className='tax-weekday';h.textContent=x;grid.append(h)}for(let d=from;d<=to;d=taxAdd(d,1)){const b=document.createElement('button'),list=range.filter(e=>e.date===d);b.type='button';b.className='tax-day';b.dataset.date=d;b.classList.toggle('outside',taxCalMode==='month'&&d.slice(0,7)!==taxCalDate.slice(0,7));b.classList.toggle('today',d===japanDatePlus(0));b.classList.toggle('selected',d===taxCalSelected);b.setAttribute('aria-pressed',String(d===taxCalSelected));const a=document.createElement('strong');a.textContent=taxCalMode==='month'?Number(d.slice(8)):d;const c=document.createElement('span');c.textContent=list.length+'件';b.append(a,c);if(list.length){const mini=document.createElement('small');mini.textContent=['visit','notice','due'].filter(k=>list.some(e=>e.kind===k)).map(k=>({visit:'訪問',notice:'通知',due:'期限'}[k])).join('・');b.append(mini)}b.setAttribute('aria-label',d+' '+list.length+'件');b.addEventListener('click',()=>{taxCalSelected=d;taxRender()});grid.append(b)}const detail=$('tax-cal-detail');detail.replaceChildren();if(!taxCalSelected||taxCalSelected<from||taxCalSelected>to){detail.textContent='日付を押すと予定・期限を確認できます。';return}const h=document.createElement('h2');h.textContent=taxCalSelected+' の予定';detail.append(h);const rows=range.filter(e=>e.date===taxCalSelected);if(!rows.length){detail.append('予定・期限はありません。');return}for(const e of rows){const row=document.createElement('div');row.className='tplus-item tax-event';const label=document.createElement('span');label.textContent=e.name+'｜'+e.text;const b=document.createElement('button');b.type='button';b.className='btn btn-secondary btn-sm';b.textContent=e.kind==='due'?'資料管理へ':'訪問・通知管理へ';b.addEventListener('click',()=>{if(e.kind==='due'){$('doc-client').value=e.name;syncDoc();show('reminders')}else{$('visit-client').value=e.name;syncVisit();show('visits')}});row.append(label,b);detail.append(row)}}
+        function taxMove(n){if(taxCalMode==='month'){const d=new Date(taxCalDate.slice(0,7)+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+n);taxCalDate=d.toISOString().slice(0,10)}else taxCalDate=taxAdd(taxCalDate,n*(taxCalMode==='week'?7:1));taxCalSelected='';taxRender()}
+        function taxRefresh(){taxUpdateCards();if(!document.querySelector('[data-admin-panel="calendar"]').hidden)taxRender()}
+        $('tax-cal-prev').addEventListener('click',()=>taxMove(-1));$('tax-cal-next').addEventListener('click',()=>taxMove(1));$('tax-cal-today').addEventListener('click',()=>{taxCalDate=japanDatePlus(0);taxCalSelected='';taxRender()});$('tax-cal-mode').addEventListener('change',e=>{taxCalMode=e.target.value;taxCalSelected='';taxRender()});
+        const taxRequested=new URLSearchParams(location.search).get('view');
+        const taxViews=new Set([...document.querySelectorAll('[data-admin-panel]')].map(e=>e.dataset.adminPanel));
+        $('owner-login-form').addEventListener('submit',e=>{e.preventDefault();if($('owner-admin-code').value.trim()!=='1234'){$('owner-login-alert').textContent='公開DEMOの管理コードは1234です。';return}$('owner-admin-code').value='';$('owner-login-alert').textContent='';$('owner-auth').hidden=true;$('owner-app').hidden=false;show(taxViews.has(taxRequested)?taxRequested:'dashboard')});$('owner-code-clear').addEventListener('click',()=>{$('owner-admin-code').value='';$('owner-admin-code').focus()});
+        TAX_R1_EOF
+        cat > "$RUNNER_TEMP/tax-r1/test.cjs" <<'TAX_R1_EOF'
+        const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');let n=0;const t=(name,fn)=>{fn();n++;console.log('PASS '+name)};
+        const db={A:{visit:'2026-12-08T10:00',reminder:'scheduled',staff:'佐藤',due:'2026-12-13',push:true,documents:[{status:'missing'},{status:'submitted'}]},B:{visit:'2026-12-11T13:30',reminder:'off',staff:'鈴木',due:'2026-12-16',push:false,documents:[{status:'missing'}]}};const el={addEventListener(){},dataset:{}};const c=vm.createContext({japanDatePlus:()=> '2026-12-01',OFFICE_NAMES:['A','B'],get:n=>db[n],prevDate:d=>{const x=new Date(d.slice(0,10)+'T00:00:00Z');x.setUTCDate(x.getUTCDate()-1);return x.toISOString().slice(0,10).replaceAll('-','/')},expiredReminder:()=>false,validISODate:d=>/^\d{4}-\d{2}-\d{2}$/.test(d),$:()=>el,document:{querySelectorAll:()=>[]},URLSearchParams,location:{search:''}});vm.runInContext(fs.readFileSync(__dirname+'/calendar.js','utf8'),c);const ev=s=>JSON.parse(JSON.stringify(vm.runInContext(s,c)));
+        t('month boundary',()=>assert.deepEqual(ev("taxRange('2026-12-01','month')"),['2026-11-29','2027-01-09']));t('week boundary',()=>assert.deepEqual(ev("taxRange('2027-01-01','week')"),['2026-12-27','2027-01-02']));t('day',()=>assert.deepEqual(ev("taxRange('2026-12-01','day')"),['2026-12-01','2026-12-01']));t('leap date',()=>assert.equal(ev("taxAdd('2028-02-28',1)"),'2028-02-29'));t('2 visits + 1 notice + 2 deadlines',()=>assert.equal(ev('taxEvents().length'),5));t('notification off keeps visit and deadline',()=>assert.deepEqual(ev("taxEvents().filter(e=>e.name==='B').map(e=>e.kind)"),['visit','due']));db.A.reminder='canceled';t('cancel removes visit and notification',()=>assert.deepEqual(ev("taxEvents().filter(e=>e.name==='A').map(e=>e.kind)"),['due']));db.A.documents[0].status='submitted';t('all documents received removes due',()=>assert.equal(ev("taxEvents().filter(e=>e.name==='A').length"),0));db.B.visit='2027-01-01T10:00';t('rescheduled date reflected',()=>assert.equal(ev("taxEvents().find(e=>e.kind==='visit').date"),'2027-01-01'));console.log(`RESULT ${n}/${n} PASS`);
+        TAX_R1_EOF
+        cat > "$RUNNER_TEMP/tax-r1/patch.py" <<'TAX_R1_EOF'
+        from pathlib import Path
+        import re,hashlib
+        p=Path('systems/tax-demo/v371-public.html'); raw=p.read_bytes(); assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()=='00e1562d33689e9aa3fadffc02f348717b338169','STOP: original TAX DEMO changed'
+        s=raw.decode('utf-8')
+        def one(a,b):
+         global s
+         assert s.count(a)==1,(a[:100],s.count(a));s=s.replace(a,b,1)
+        # Preserve the approved V3.7.1, including its original store, operations, security and synthetic data.
+        one('<section class="auth-screen" hidden="" id="owner-auth">','<section class="auth-screen" id="owner-auth">')
+        one('<div class="admin-layout" id="owner-app">','<div class="admin-layout" id="owner-app" hidden>')
+        one('Secure Administration','PUBLIC DEMO / 架空データ')
+        one('管理コードを入力してください。デモ環境では「1234」です。','体験コードは1234です。実際の認証・顧客情報の入力は不要です。')
+        one('<button class="nav-button" data-admin-view="clients"','<button class="nav-button" data-admin-view="calendar" type="button"><span class="nav-icon">◫</span>訪問・期限カレンダー</button>\n<button class="nav-button" data-admin-view="clients"')
+        one('<a aria-disabled="true" class="nav-button" href="#" title="体験デモでは使用しません"><span class="nav-icon">●</span>システム確認</a>','<button class="nav-button" data-admin-view="system" type="button"><span class="nav-icon">●</span>SYSTEM CHECK（模擬）</button>\n<button class="nav-button" data-admin-view="guide" type="button"><span class="nav-icon">?</span>操作ガイド</button>')
+        one('<div id="owner-alert"></div>','<div id="owner-alert"></div><div id="tax-back" hidden><button type="button" class="btn btn-secondary" data-go-view="dashboard">← ダッシュボードへ戻る</button></div>')
+        # Convert existing KPI boxes into buttons without modifying underlying values.
+        for ident,target in [('clients','clients'),('cases','cases'),('documents','reminders'),('inquiries','inquiries')]:
+         pattern=r'<div class="metric">((?:(?!<div class="metric">).)*?id="metric-'+ident+r'".*?<div class="metric-note">.*?</div>)</div>'
+         s,n=re.subn(pattern,lambda m:'<button type="button" class="metric tax-kpi" data-go-view="'+target+'">'+m[1]+'</button>',s,flags=re.S);assert n==1,(ident,n)
+        one('<div class="metric-note">解決・終了を除く</div></button>','<div class="metric-note">解決・終了を除く</div></button>\n<button type="button" class="metric tax-kpi" data-go-view="visits"><div class="metric-top">今後の訪問</div><div class="metric-value" id="tax-metric-visits">－</div><div class="metric-note">訪問予定へ →</div></button><button type="button" class="metric tax-kpi" data-go-view="calendar"><div class="metric-top">未提出資料の期限</div><div class="metric-value" id="tax-metric-deadlines">－</div><div class="metric-note">期限カレンダーへ →</div></button>')
+        # Guide moved, not copied or removed.
+        m=re.search(r'<div class="tplus-guide" role="region" aria-label="初回デモ操作ガイド">.*?</div>',s,re.S);assert m;guide=m[0];one(guide,'')
+        newpanels='''<section data-admin-panel="calendar" hidden><div class="admin-page-head"><div><h1>訪問・期限カレンダー</h1><p class="muted">架空の訪問、前日通知、未提出資料の期限を表示します。件数は予定・期限の件数です（資料点数ではありません）。</p></div></div><div class="panel-card"><div class="tax-toolbar"><button class="btn btn-secondary" id="tax-cal-prev" type="button">前へ</button><button class="btn btn-secondary" id="tax-cal-today" type="button">今日</button><button class="btn btn-secondary" id="tax-cal-next" type="button">次へ</button><select id="tax-cal-mode" aria-label="表示形式"><option value="month">月間</option><option value="week">週間</option><option value="day">日別</option></select></div><h2 id="tax-cal-title"></h2><p id="tax-cal-total" role="status"></p><div class="tax-cal-grid" id="tax-cal-grid"></div><div id="tax-cal-detail" aria-live="polite"></div></div></section>
+        <section data-admin-panel="guide" hidden><div class="admin-page-head"><h1>操作ガイド</h1></div><div class="panel-card"><p>左メニューやダッシュボードのカードから移動できます。カレンダーは月・週・日を選び、日付から訪問・資料管理へ移動します。操作は架空データだけに反映されます。</p><button class="btn btn-primary" type="button" data-go-view="calendar">カレンダーを開く</button></div>'''+guide+'''</section>
+        <section data-admin-panel="system" hidden><div class="admin-page-head"><h1>SYSTEM CHECK（公開DEMO）</h1></div><div class="panel-card"><p>公開DEMO：ブラウザ内の架空データのみ</p><p>実API・DB・LINE・ファイル保存：未接続</p><p>実際の認証や通知送信の検査ではありません。再読み込みで初期状態に戻ります。</p></div></section>'''
+        one('<section data-admin-panel="clients" hidden="">',newpanels+'\n<section data-admin-panel="clients" hidden="">')
+        one("$('admin-view-title').textContent=title;$('owner-alert').innerHTML='';", "$('admin-view-title').textContent=title;$('owner-alert').innerHTML='';$('tax-back').hidden=key==='dashboard';if(key==='calendar')taxRender();")
+        one("function renderDashboardSchedule(){", "function renderDashboardSchedule(){\n taxRefresh();")
+        one("$('owner-logout')?.addEventListener('click',()=>notify('このデモには認証・ログアウト処理はありません。'));", "$('owner-logout')?.addEventListener('click',()=>location.reload());")
+        one("$('dashboard-date').textContent='表示日：'",Path(__file__).with_name('calendar.js').read_text()+"\n$('dashboard-date').textContent='表示日：'")
+        css='''<style id="tax-brushup-r1">#tax-back{margin:0 0 16px}.metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tax-kpi{text-align:left;cursor:pointer;color:inherit;min-width:0;overflow-wrap:anywhere}.tax-kpi .metric-value{line-height:1.2}.tax-kpi:hover,.tax-kpi:focus-visible{outline:2px solid #0d9488}.tax-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tax-toolbar select{width:auto;min-height:44px}.tax-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:16px 0}.tax-cal-grid.tax-single{grid-template-columns:1fr}.tax-weekday{text-align:center;font-size:13px}.tax-day{background:#fff;border:1px solid #d0d5dd;border-radius:9px;text-align:left;min-width:0;min-height:86px;padding:9px;display:flex;flex-direction:column;gap:4px;color:#102a43;cursor:pointer;overflow-wrap:anywhere}.tax-day span{color:#0f766e;font-weight:800}.tax-day small{font-size:11px}.tax-day.outside{background:#f2f4f7}.tax-day.today{border:2px solid #0d9488}.tax-day.selected{background:#ccfbf1}.tax-event{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.sidebar{overscroll-behavior:contain}@media(max-width:700px){.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tax-day{min-height:64px;padding:3px;font-size:12px}.tax-day small{font-size:9px}.tax-cal-grid{gap:3px}}</style>'''
+        one('</head>',css+'\n</head>')
+        one('<title>DPRO TAX | 税理士・会計事務所向け共通管理デモ V3.7.1（体験版）</title>','<title>DPRO TAX | 税理士・会計事務所向け共通管理デモ V3.7.1 R1（体験版）</title>')
+        s=s.replace('公開体験デモ V3.7.1（体験版）','公開体験デモ V3.7.1 R1（体験版）').replace('共通操作デモ V3.7.1（体験版）','共通操作デモ V3.7.1 R1（体験版）')
+        assert "connect-src 'none'" in s and "form-action 'none'" in s
+        assert len(re.findall(r'<script\b',s))==1
+        p.write_text(s,encoding='utf-8',newline='\n');print('PASS: exact baseline + scoped DEMO patch')
+        TAX_R1_EOF
+        cat > "$RUNNER_TEMP/tax-r1/qa.py" <<'TAX_R1_EOF'
+        from pathlib import Path
+        from playwright.sync_api import sync_playwright
+        from html.parser import HTMLParser
+        from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+        import re,subprocess,threading
+        p=Path('systems/tax-demo/v371-public.html');s=p.read_text()
+        class Parser(HTMLParser):
+         def __init__(self):super().__init__();self.ids=[]
+         def handle_starttag(self,t,a):self.ids.extend(v for k,v in a if k=='id')
+        x=Parser();x.feed(s);assert len(x.ids)==len(set(x.ids)), 'duplicate IDs'
+        script=re.findall(r'<script[^>]*>([\s\S]*?)</script>',s);assert len(script)==1
+        f=Path(__file__).with_name('integrated.js');f.write_text(script[0]);subprocess.run(['node','--check',str(f)],check=True)
+        assert "connect-src 'none'" in s and "form-action 'none'" in s
+        assert not re.search(r'\b(fetch\s*\(|XMLHttpRequest|sendBeacon\s*\(|localStorage|sessionStorage)',script[0]),'unexpected network/storage operation'
+        class Quiet(SimpleHTTPRequestHandler):
+         def log_message(self,*a):pass
+        server=ThreadingHTTPServer(('127.0.0.1',0),Quiet);threading.Thread(target=server.serve_forever,daemon=True).start();url=f'http://127.0.0.1:{server.server_port}/'+str(p)
+        with sync_playwright() as pw:
+         browser=pw.chromium.launch(headless=True,args=['--no-sandbox'])
+         for width,height in [(1440,900),(820,1180),(390,844)]:
+          ctx=browser.new_context(viewport={'width':width,'height':height},timezone_id='Asia/Tokyo');page=ctx.new_page();errors=[];external=[]
+          page.on('pageerror',lambda e:errors.append(str(e)))
+          def route(r):
+           if r.request.url.startswith(url):r.continue_()
+           else:external.append(r.request.url);r.abort()
+          page.route('**/*',route);page.goto(url+'?view=calendar');assert page.locator('#owner-auth').is_visible();assert not page.locator('#owner-app').is_visible()
+          page.locator('#owner-admin-code').fill('9999');page.locator('#owner-login-form button[type=submit]').click();assert page.locator('#owner-auth').is_visible()
+          page.locator('#owner-admin-code').fill('1234');page.locator('#owner-login-form button[type=submit]').click();assert page.locator('[data-admin-panel=calendar]').is_visible();assert page.locator('.tax-day').count()==42
+          assert page.locator('#tax-cal-grid').evaluate('(e)=>e.scrollWidth<=e.clientWidth+2')
+          page.locator('#tax-cal-mode').select_option('week');assert page.locator('.tax-day').count()==7
+          page.locator('#tax-cal-mode').select_option('day');assert page.locator('.tax-day').count()==1
+          page.locator('#tax-back button').click();assert page.locator('[data-admin-panel=dashboard]').is_visible();assert page.locator('.tax-kpi').count()==6
+          page.locator('.tax-kpi[data-go-view=visits]').click();assert page.locator('[data-admin-panel=visits]').is_visible()
+          page.locator('#visit-client').select_option(index=0);day=page.locator('#visit-date').input_value();page.locator('#tax-back button').click();page.locator('.tax-kpi[data-go-view=calendar]').click();page.locator('#tax-cal-mode').select_option('month')
+          # navigate to sample date if outside current month grid
+          for _ in range(2):
+           if page.locator(f'.tax-day[data-date="{day}"]').count():break
+           page.locator('#tax-cal-next').click()
+          cell=page.locator(f'.tax-day[data-date="{day}"]');cell.click();assert '青葉商事' in page.locator('#tax-cal-detail').inner_text();page.locator('#tax-cal-detail button').first.click();assert page.locator('[data-admin-panel=visits]').is_visible()
+          page.locator('[data-action=cancel-visit]').click();assert '模擬取消' in page.locator('#visit-feedback').inner_text()
+          page.locator('#tax-back button').click();assert page.locator('#tax-metric-visits').inner_text()=='1'
+          page.locator('.tax-kpi[data-go-view=reminders]').click();page.locator('#doc-client').select_option(index=0);before=int(page.locator('#metric-documents').inner_text());page.locator('[data-toggle-doc]').first.click();assert int(page.locator('#metric-documents').inner_text())==before-1
+          page.locator('#tax-back button').click();assert page.locator('#tax-metric-deadlines').inner_text()=='1'
+          # guide in sidebar; open mobile menu when hidden
+          if not page.locator('[data-admin-view=guide]').is_visible() or page.locator('#sidebar-toggle').is_visible():
+           if page.locator('#sidebar-toggle').is_visible():page.locator('#sidebar-toggle').click()
+          page.locator('[data-admin-view=guide]').click();assert page.locator('[data-admin-panel=guide]').is_visible()
+          assert not errors,errors;assert not external,external
+          page.reload();assert page.locator('#owner-auth').is_visible();page.locator('#owner-admin-code').fill('1234');page.locator('#owner-login-form button[type=submit]').click();page.locator('#tax-back button').click();assert page.locator('#tax-metric-visits').inner_text()=='2';assert page.locator('#metric-documents').inner_text()=='3'
+          print(f'PASS {width}x{height}: login, calendar modes, day detail, card/back, cancellation, receipt, guide, reset, no external traffic');ctx.close()
+         browser.close()
+        server.shutdown()
+        TAX_R1_EOF
+        node --check "$RUNNER_TEMP/tax-r1/calendar.js"
+        node "$RUNNER_TEMP/tax-r1/test.cjs"
+        python "$RUNNER_TEMP/tax-r1/patch.py"
+        python "$RUNNER_TEMP/tax-r1/qa.py"
+        git diff --check
+    - name: Commit verified TAX demo only
+      shell: bash
+      run: |
+        set -euo pipefail
+        test "$(git diff --name-only)" = systems/tax-demo/v371-public.html
+        test -z "$(git ls-files --others --exclude-standard)"
+        git config user.name 'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+        git add -- systems/tax-demo/v371-public.html
+        git commit -m 'TAX: V3.7.1 public demo calendar and navigation R1'
+        git push origin HEAD:main
