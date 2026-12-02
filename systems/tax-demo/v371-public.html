@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="#0B1F33" name="theme-color"/>
-<title>DPRO TAX | 税理士・会計事務所向け共通管理デモ V3.7.1（体験版）</title>
+<title>DPRO TAX | 税理士・会計事務所向け共通管理デモ V3.7.1 R1（体験版）</title>
 
 
 
@@ -596,15 +596,16 @@ label:has(>#doc-push){display:inline-flex!important;align-items:center;gap:5px;m
 </style><meta name="robots" content="noindex,nofollow,noarchive"/>
 <meta name="referrer" content="no-referrer"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"/>
+<style id="tax-brushup-r1">#tax-back{margin:0 0 16px}.metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tax-kpi{text-align:left;cursor:pointer;color:inherit;min-width:0;overflow-wrap:anywhere}.tax-kpi .metric-value{line-height:1.2}.tax-kpi:hover,.tax-kpi:focus-visible{outline:2px solid #0d9488}.tax-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tax-toolbar select{width:auto;min-height:44px}.tax-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:16px 0}.tax-cal-grid.tax-single{grid-template-columns:1fr}.tax-weekday{text-align:center;font-size:13px}.tax-day{background:#fff;border:1px solid #d0d5dd;border-radius:9px;text-align:left;min-width:0;min-height:86px;padding:9px;display:flex;flex-direction:column;gap:4px;color:#102a43;cursor:pointer;overflow-wrap:anywhere}.tax-day span{color:#0f766e;font-weight:800}.tax-day small{font-size:11px}.tax-day.outside{background:#f2f4f7}.tax-day.today{border:2px solid #0d9488}.tax-day.selected{background:#ccfbf1}.tax-event{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.sidebar{overscroll-behavior:contain}@media(max-width:700px){.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tax-day{min-height:64px;padding:3px;font-size:12px}.tax-day small{font-size:9px}.tax-cal-grid{gap:3px}}</style>
 </head>
 <body data-page="owner">
-<aside role="note" aria-label="体験デモの利用上の注意" style="box-sizing:border-box;position:relative;z-index:2;background:#0c3a55;color:#fff;padding:12px 20px;font-size:14px;line-height:1.7;border-bottom:3px solid #1faca9;text-align:center;font-family:system-ui,'Noto Sans JP',sans-serif"><strong>公開体験デモ V3.7.1（体験版）｜完全架空データ</strong>　担当者・ノート／訪問・前日通知／必要資料・期限・定期通知を操作できます。<br><span style="font-size:12px">実際のLINE送信・顧客データ保存・認証・資料アップロードはありません。個人情報や税務資料を入力しないでください。</span></aside>
-<section class="auth-screen" hidden="" id="owner-auth">
+<aside role="note" aria-label="体験デモの利用上の注意" style="box-sizing:border-box;position:relative;z-index:2;background:#0c3a55;color:#fff;padding:12px 20px;font-size:14px;line-height:1.7;border-bottom:3px solid #1faca9;text-align:center;font-family:system-ui,'Noto Sans JP',sans-serif"><strong>公開体験デモ V3.7.1 R1（体験版）｜完全架空データ</strong>　担当者・ノート／訪問・前日通知／必要資料・期限・定期通知を操作できます。<br><span style="font-size:12px">実際のLINE送信・顧客データ保存・認証・資料アップロードはありません。個人情報や税務資料を入力しないでください。</span></aside>
+<section class="auth-screen" id="owner-auth">
 <form class="auth-card" id="owner-login-form" onsubmit="return false">
 <div class="brand"><span class="brand-mark">D</span><span class="brand-copy"><span>DPRO 税理士・会計事務所</span><small>オーナーPC管理</small></span></div>
-<p class="eyebrow">Secure Administration</p>
+<p class="eyebrow">PUBLIC DEMO / 架空データ</p>
 <h1 style="font-size:31px">管理画面を開く</h1>
-<p class="muted">管理コードを入力してください。デモ環境では「1234」です。</p>
+<p class="muted">体験コードは1234です。実際の認証・顧客情報の入力は不要です。</p>
 <div id="owner-login-alert"></div>
 <div class="field">
 <label for="owner-admin-code">管理コード</label>
@@ -613,12 +614,13 @@ label:has(>#doc-push){display:inline-flex!important;align-items:center;gap:5px;m
 <button class="btn btn-primary btn-block" style="margin-top:18px" type="submit">管理画面を開く</button>
 </form>
 </section>
-<div class="admin-layout" id="owner-app">
+<div class="admin-layout" id="owner-app" hidden>
 <aside class="sidebar" id="admin-sidebar">
 <a class="brand" href="#"><span class="brand-mark">D</span><span class="brand-copy"><span>DPRO 税理士・会計事務所</span><small>オーナーPC管理</small></span></a>
 <div class="side-label">日常業務</div>
 <nav aria-label="管理メニュー" class="side-nav">
 <button class="nav-button active" data-admin-view="dashboard" type="button"><span class="nav-icon">⌂</span>ダッシュボード</button>
+<button class="nav-button" data-admin-view="calendar" type="button"><span class="nav-icon">◫</span>訪問・期限カレンダー</button>
 <button class="nav-button" data-admin-view="clients" type="button"><span class="nav-icon">▣</span>顧問先・電話検索</button>
 <button class="nav-button" data-admin-view="cases" type="button"><span class="nav-icon">▤</span>案件・申告進捗</button>
 <button class="nav-button" data-admin-view="documents" type="button"><span class="nav-icon">▱</span>資料依頼・提出確認</button>
@@ -630,7 +632,8 @@ label:has(>#doc-push){display:inline-flex!important;align-items:center;gap:5px;m
 <nav aria-label="設定メニュー" class="side-nav">
 <button class="nav-button" data-admin-view="staff" type="button"><span class="nav-icon">♙</span>職員</button>
 <button class="nav-button" data-admin-view="settings" type="button"><span class="nav-icon">⚙</span>基本設定</button>
-<a aria-disabled="true" class="nav-button" href="#" title="体験デモでは使用しません"><span class="nav-icon">●</span>システム確認</a>
+<button class="nav-button" data-admin-view="system" type="button"><span class="nav-icon">●</span>SYSTEM CHECK（模擬）</button>
+<button class="nav-button" data-admin-view="guide" type="button"><span class="nav-icon">?</span>操作ガイド</button>
 </nav>
 </aside>
 <main class="admin-main">
@@ -640,14 +643,15 @@ label:has(>#doc-push){display:inline-flex!important;align-items:center;gap:5px;m
 </header>
 <div class="loading" hidden="" id="owner-loading"><span aria-label="読み込み中" class="spinner" role="status"></span></div>
 <div class="admin-content" id="owner-content">
-<div class="tplus-alert" role="status">DPRO TAX 共通操作デモ V3.7.1（体験版）｜税理士・会計事務所向け｜既存管理ダッシュボードの画面構造を使用｜架空データ・外部送信なし</div><div id="owner-alert"></div>
+<div class="tplus-alert" role="status">DPRO TAX 共通操作デモ V3.7.1 R1（体験版）｜税理士・会計事務所向け｜既存管理ダッシュボードの画面構造を使用｜架空データ・外部送信なし</div><div id="owner-alert"></div><div id="tax-back" hidden><button type="button" class="btn btn-secondary" data-go-view="dashboard">← ダッシュボードへ戻る</button></div>
 <section data-admin-panel="dashboard">
 <div class="admin-page-head"><div><p class="eyebrow">Today Overview</p><h1>ダッシュボード</h1><p class="muted" id="dashboard-date">操作可能な架空の顧問先2社を使用｜DB保存なし・LINE送信なし</p></div><button class="btn btn-secondary" data-refresh-admin="" type="button">最新情報に更新</button></div>
 <div class="metric-grid">
-<div class="metric"><div class="metric-top"><span>顧問先</span><span>▣</span></div><div class="metric-value" id="metric-clients">2</div><div class="metric-note">登録済み顧問先</div></div>
-<div class="metric"><div class="metric-top"><span>進行中案件</span><span>▤</span></div><div class="metric-value" id="metric-cases">2</div><div class="metric-note">完了・取消を除く</div></div>
-<div class="metric"><div class="metric-top"><span>未提出資料</span><span>▱</span></div><div class="metric-value" id="metric-documents">2</div><div class="metric-note">2社分の未提出合計</div></div>
-<div class="metric"><div class="metric-top"><span>未対応相談</span><span>◌</span></div><div class="metric-value" id="metric-inquiries">0</div><div class="metric-note">解決・終了を除く</div></div>
+<button type="button" class="metric tax-kpi" data-go-view="clients"><div class="metric-top"><span>顧問先</span><span>▣</span></div><div class="metric-value" id="metric-clients">2</div><div class="metric-note">登録済み顧問先</div></button>
+<button type="button" class="metric tax-kpi" data-go-view="cases"><div class="metric-top"><span>進行中案件</span><span>▤</span></div><div class="metric-value" id="metric-cases">2</div><div class="metric-note">完了・取消を除く</div></button>
+<button type="button" class="metric tax-kpi" data-go-view="reminders"><div class="metric-top"><span>未提出資料</span><span>▱</span></div><div class="metric-value" id="metric-documents">2</div><div class="metric-note">2社分の未提出合計</div></button>
+<button type="button" class="metric tax-kpi" data-go-view="inquiries"><div class="metric-top"><span>未対応相談</span><span>◌</span></div><div class="metric-value" id="metric-inquiries">0</div><div class="metric-note">解決・終了を除く</div></button>
+<button type="button" class="metric tax-kpi" data-go-view="visits"><div class="metric-top">今後の訪問</div><div class="metric-value" id="tax-metric-visits">－</div><div class="metric-note">訪問予定へ →</div></button><button type="button" class="metric tax-kpi" data-go-view="calendar"><div class="metric-top">未提出資料の期限</div><div class="metric-value" id="tax-metric-deadlines">－</div><div class="metric-note">期限カレンダーへ →</div></button>
 </div>
 <div class="dashboard-grid">
 <div class="panel-card"><div class="panel-card-head"><h2>優先して確認する案件</h2><button class="btn btn-ghost btn-sm" data-go-view="cases" type="button">すべて見る</button></div><div class="list" id="dashboard-cases"><div class="tplus-item">月次会計／青葉商事（架空） <span class="tplus-chip">確認中</span></div><div class="tplus-item">確定申告／さくら企画（架空） <span class="tplus-chip">資料待ち</span></div></div></div>
@@ -658,10 +662,13 @@ label:has(>#doc-push){display:inline-flex!important;align-items:center;gap:5px;m
 <div class="panel-card"><div class="panel-card-head"><h2>面談・相談</h2></div><div class="list" id="dashboard-contact-work"><div class="tplus-item">サンプル訪問予定を準備中</div><div class="tplus-item"></div></div></div>
 </div>
 <div class="tplus-grid">
-<div class="tplus-guide" role="region" aria-label="初回デモ操作ガイド"><h2>3つの機能の操作ガイド（完全架空データ）</h2><p>① 担当者・共有ノート・アルバム：公開範囲を切り替えて所内専用情報が顧問先に出ないことを確認します。</p><p>② 訪問予定：担当者・日時を変更し、前日通知の内容や停止・取消を試せます。</p><p>③ 必要資料：顧問先ごとの期限、提出済み・未提出、毎月／3か月ごとの通知内容を確認できます。</p><p><strong>操作内容はブラウザ再読み込みで初期化され、実LINE送信・実データ保存は行いません。</strong></p><button class="btn btn-secondary" type="button" data-go-view="notes">① ノート・アルバム</button><button class="btn btn-secondary" type="button" data-go-view="visits">② 訪問・通知</button><button class="btn btn-secondary" type="button" data-go-view="reminders">③ 資料・期限</button></div>
+
 <div class="tplus-panel"><h2>① 次回訪問・前日通知</h2><div id="dashboard-visit-highlight">サンプル訪問予定を準備中</div><div class="tplus-row"><button class="btn btn-primary" data-go-view="visits" type="button">訪問予定を管理</button></div></div>
 <div class="tplus-panel"><h2>②・③ 必要資料と定期依頼</h2><div id="dashboard-doc-highlights">資料依頼は顧問先2社分（架空）</div><div class="tplus-row"><button class="btn btn-primary" data-go-view="reminders" type="button">資料依頼の設定</button></div></div>
 </div></section>
+<section data-admin-panel="calendar" hidden><div class="admin-page-head"><div><h1>訪問・期限カレンダー</h1><p class="muted">架空の訪問、前日通知、未提出資料の期限を表示します。件数は予定・期限の件数です（資料点数ではありません）。</p></div></div><div class="panel-card"><div class="tax-toolbar"><button class="btn btn-secondary" id="tax-cal-prev" type="button">前へ</button><button class="btn btn-secondary" id="tax-cal-today" type="button">今日</button><button class="btn btn-secondary" id="tax-cal-next" type="button">次へ</button><select id="tax-cal-mode" aria-label="表示形式"><option value="month">月間</option><option value="week">週間</option><option value="day">日別</option></select></div><h2 id="tax-cal-title"></h2><p id="tax-cal-total" role="status"></p><div class="tax-cal-grid" id="tax-cal-grid"></div><div id="tax-cal-detail" aria-live="polite"></div></div></section>
+<section data-admin-panel="guide" hidden><div class="admin-page-head"><h1>操作ガイド</h1></div><div class="panel-card"><p>左メニューやダッシュボードのカードから移動できます。カレンダーは月・週・日を選び、日付から訪問・資料管理へ移動します。操作は架空データだけに反映されます。</p><button class="btn btn-primary" type="button" data-go-view="calendar">カレンダーを開く</button></div><div class="tplus-guide" role="region" aria-label="初回デモ操作ガイド"><h2>3つの機能の操作ガイド（完全架空データ）</h2><p>① 担当者・共有ノート・アルバム：公開範囲を切り替えて所内専用情報が顧問先に出ないことを確認します。</p><p>② 訪問予定：担当者・日時を変更し、前日通知の内容や停止・取消を試せます。</p><p>③ 必要資料：顧問先ごとの期限、提出済み・未提出、毎月／3か月ごとの通知内容を確認できます。</p><p><strong>操作内容はブラウザ再読み込みで初期化され、実LINE送信・実データ保存は行いません。</strong></p><button class="btn btn-secondary" type="button" data-go-view="notes">① ノート・アルバム</button><button class="btn btn-secondary" type="button" data-go-view="visits">② 訪問・通知</button><button class="btn btn-secondary" type="button" data-go-view="reminders">③ 資料・期限</button></div></section>
+<section data-admin-panel="system" hidden><div class="admin-page-head"><h1>SYSTEM CHECK（公開DEMO）</h1></div><div class="panel-card"><p>公開DEMO：ブラウザ内の架空データのみ</p><p>実API・DB・LINE・ファイル保存：未接続</p><p>実際の認証や通知送信の検査ではありません。再読み込みで初期状態に戻ります。</p></div></section>
 <section data-admin-panel="clients" hidden="">
 <div class="admin-page-head"><div><p class="eyebrow">Clients</p><h1>顧問先・電話検索</h1><p class="muted">製品では氏名、顧問先コード、電話番号で検索できます。体験デモでは検索欄を操作できません。</p></div><button class="btn btn-primary" data-open-modal="client-create-modal" disabled="" title="体験デモでは登録しません" type="button">顧問先を登録</button></div>
 <div class="toolbar"><input class="search" disabled="" id="client-search" placeholder="顧問先名・コード・電話番号で検索" type="search" aria-label="顧問先名・コード・電話番号検索（体験版では使用不可）"><select disabled="" id="client-status-filter" aria-label="顧問先の状態で絞り込み（体験版では使用不可）"><option value="">すべての状態</option><option value="onboarding">初期登録</option><option value="active">契約中</option><option value="paused">休止</option><option value="ended">終了</option></select><button class="btn btn-secondary" disabled="" id="client-search-button" type="button">検索</button></div>
@@ -809,6 +816,7 @@ function renderVisitList(){
  renderDashboardSchedule();
 }
 function renderDashboardSchedule(){
+ taxRefresh();
  const entries=[];
  OFFICE_NAMES.forEach(name=>{const c=get(name);
   if(c.reminder==='scheduled')entries.push({day:prevDate(c.visit),html:'<div class="tplus-item">'+esc(prevDate(c.visit))+' 10:00｜'+esc(name)+'／'+esc(expiredReminder(c)?'通知時刻経過（未送信・模擬）':'訪問前日LINE案内予定（模擬）')+'</div>'});
@@ -838,7 +846,7 @@ function renderDocuments(){
 }
 function syncDoc(){const c=get(selected('doc-client'));$('doc-cycle').value=c.cycle;$('doc-due').value=c.due;$('doc-push').checked=c.push;$('doc-feedback').textContent='選択中：'+selected('doc-client')+'（通知の実送信なし）';renderDocuments();}
 function logPreview(msg){const key=msg;if(!previews.includes(key))previews.unshift(key);const box=$('doc-preview-log');box.innerHTML=previews.slice(0,6).map(n=>'<div class="tplus-item">'+esc(n)+'</div>').join('');}
-function show(key){const title=document.querySelector('[data-admin-view="'+key+'"]')?.textContent.trim()||'ダッシュボード';document.querySelectorAll('[data-admin-panel]').forEach(el=>el.hidden=el.getAttribute('data-admin-panel')!==key);document.querySelectorAll('[data-admin-view]').forEach(el=>{const active=el.getAttribute('data-admin-view')===key;el.classList.toggle('active',active);el.setAttribute('aria-current',active?'page':'false')});$('admin-view-title').textContent=title;$('owner-alert').innerHTML='';if(key==='liff')renderLiff();if(key==='notes')renderNotes();document.getElementById('admin-sidebar')?.classList.remove('open');}
+function show(key){const title=document.querySelector('[data-admin-view="'+key+'"]')?.textContent.trim()||'ダッシュボード';document.querySelectorAll('[data-admin-panel]').forEach(el=>el.hidden=el.getAttribute('data-admin-panel')!==key);document.querySelectorAll('[data-admin-view]').forEach(el=>{const active=el.getAttribute('data-admin-view')===key;el.classList.toggle('active',active);el.setAttribute('aria-current',active?'page':'false')});$('admin-view-title').textContent=title;$('owner-alert').innerHTML='';$('tax-back').hidden=key==='dashboard';if(key==='calendar')taxRender();if(key==='liff')renderLiff();if(key==='notes')renderNotes();document.getElementById('admin-sidebar')?.classList.remove('open');}
 document.addEventListener('change',ev=>{const id=ev.target?.id;if(id==='visit-client')syncVisit();if(id==='doc-client')syncDoc();if(id==='memo-client')renderNotes();if(id==='liff-client')renderLiff();});
 document.addEventListener('click',ev=>{const docBtn=ev.target.closest('[data-toggle-doc]');if(docBtn){const name=selected('doc-client'),c=get(name),item=c.documents[Number(docBtn.dataset.toggleDoc)];if(item){item.status=item.status==='submitted'?'missing':'submitted';renderDocuments();if(selected('liff-client')===name)renderLiff();}return;}const edit=ev.target.closest('[data-edit-visit]');if(edit){$('visit-client').value=OFFICE_NAMES[Number(edit.dataset.editVisit)];syncVisit();show('visits');return;}const v=ev.target.closest('[data-admin-view],[data-go-view]');if(v){show(v.dataset.adminView||v.dataset.goView);return;}const tab=ev.target.closest('[data-liff-tab]');if(tab){liffTab=tab.dataset.liffTab;renderLiff();return;}const action=ev.target.closest('[data-action]')?.dataset.action;if(!action)return;
 if(action==='save-visit'){
@@ -857,9 +865,23 @@ if(action==='add-album'){const label=$('album-label').value.trim(),name=selected
 if(action==='add-note'){const t=$('memo-text').value.trim();if(!t){notify('メモを入力してください');return;}if(t.length>400){notify('メモは400文字以内にしてください');return;}const name=selected('memo-client');get(name).notes.push({scope:$('memo-scope').value,text:t,by:get(name).staff});$('memo-text').value='';renderNotes();if(selected('liff-client')===name&&liffTab==='notes')renderLiff();notify(name+'に模擬登録しました。公開範囲を反映しています。');}
 });
 $('sidebar-toggle')?.addEventListener('click',()=>document.getElementById('admin-sidebar')?.classList.toggle('open'));
-$('owner-logout')?.addEventListener('click',()=>notify('このデモには認証・ログアウト処理はありません。'));
+$('owner-logout')?.addEventListener('click',()=>location.reload());
 document.querySelectorAll('[data-refresh-admin]').forEach(b=>b.addEventListener('click',()=>notify('架空データを表示中です。外部へ再読込しません。')));
 $('demo-reset')?.addEventListener('click',()=>{if(window.confirm('模擬操作を初期状態に戻します。よろしいですか？'))location.reload();});
+// TAX-BRUSHUP-R1-20261202; all data remains in the existing in-memory store.
+let taxCalDate=japanDatePlus(0),taxCalMode='month',taxCalSelected='';
+function taxAdd(date,n){const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+function taxRange(date,mode){if(mode==='day')return [date,date];if(mode==='week'){const f=taxAdd(date,-new Date(date+'T00:00:00Z').getUTCDay());return [f,taxAdd(f,6)]}const f=date.slice(0,7)+'-01',a=taxAdd(f,-new Date(f+'T00:00:00Z').getUTCDay());return [a,taxAdd(a,41)]}
+function taxEvents(){const out=[];OFFICE_NAMES.forEach((name,i)=>{const c=get(name);if(c.visit&&c.reminder!=='canceled')out.push({date:c.visit.slice(0,10),kind:'visit',name,i,text:'訪問 '+c.visit.slice(11,16)+'｜担当 '+c.staff});if(c.visit&&c.reminder==='scheduled')out.push({date:prevDate(c.visit).replaceAll('/','-'),kind:'notice',name,i,text:expiredReminder(c)?'前日通知・時刻経過（未送信）':'前日通知 10:00（模擬）'});const missing=c.documents.filter(d=>d.status==='missing');if(validISODate(c.due)&&missing.length)out.push({date:c.due,kind:'due',name,i,text:'資料期限｜未提出 '+missing.length+'点'+(c.push?'':'（通知OFF）')});});return out.sort((a,b)=>a.date.localeCompare(b.date)||a.kind.localeCompare(b.kind))}
+function taxUpdateCards(){const e=taxEvents();$('tax-metric-visits').textContent=e.filter(x=>x.kind==='visit'&&x.date>=japanDatePlus(0)).length;$('tax-metric-deadlines').textContent=e.filter(x=>x.kind==='due').length}
+function taxRender(){if(taxCalMode==='day')taxCalSelected=taxCalDate;const [from,to]=taxRange(taxCalDate,taxCalMode),events=taxEvents(),grid=$('tax-cal-grid');grid.replaceChildren();grid.classList.toggle('tax-single',taxCalMode==='day');$('tax-cal-mode').value=taxCalMode;$('tax-cal-title').textContent=taxCalMode==='month'?taxCalDate.slice(0,4)+'年'+Number(taxCalDate.slice(5,7))+'月':from+(from===to?'':' ～ '+to);const range=events.filter(e=>e.date>=from&&e.date<=to);$('tax-cal-total').textContent='表示期間：'+range.length+'件（訪問・前日通知・未提出資料期限）';if(taxCalMode!=='day')for(const x of ['日','月','火','水','木','金','土']){const h=document.createElement('div');h.className='tax-weekday';h.textContent=x;grid.append(h)}for(let d=from;d<=to;d=taxAdd(d,1)){const b=document.createElement('button'),list=range.filter(e=>e.date===d);b.type='button';b.className='tax-day';b.dataset.date=d;b.classList.toggle('outside',taxCalMode==='month'&&d.slice(0,7)!==taxCalDate.slice(0,7));b.classList.toggle('today',d===japanDatePlus(0));b.classList.toggle('selected',d===taxCalSelected);b.setAttribute('aria-pressed',String(d===taxCalSelected));const a=document.createElement('strong');a.textContent=taxCalMode==='month'?Number(d.slice(8)):d;const c=document.createElement('span');c.textContent=list.length+'件';b.append(a,c);if(list.length){const mini=document.createElement('small');mini.textContent=['visit','notice','due'].filter(k=>list.some(e=>e.kind===k)).map(k=>({visit:'訪問',notice:'通知',due:'期限'}[k])).join('・');b.append(mini)}b.setAttribute('aria-label',d+' '+list.length+'件');b.addEventListener('click',()=>{taxCalSelected=d;taxRender()});grid.append(b)}const detail=$('tax-cal-detail');detail.replaceChildren();if(!taxCalSelected||taxCalSelected<from||taxCalSelected>to){detail.textContent='日付を押すと予定・期限を確認できます。';return}const h=document.createElement('h2');h.textContent=taxCalSelected+' の予定';detail.append(h);const rows=range.filter(e=>e.date===taxCalSelected);if(!rows.length){detail.append('予定・期限はありません。');return}for(const e of rows){const row=document.createElement('div');row.className='tplus-item tax-event';const label=document.createElement('span');label.textContent=e.name+'｜'+e.text;const b=document.createElement('button');b.type='button';b.className='btn btn-secondary btn-sm';b.textContent=e.kind==='due'?'資料管理へ':'訪問・通知管理へ';b.addEventListener('click',()=>{if(e.kind==='due'){$('doc-client').value=e.name;syncDoc();show('reminders')}else{$('visit-client').value=e.name;syncVisit();show('visits')}});row.append(label,b);detail.append(row)}}
+function taxMove(n){if(taxCalMode==='month'){const d=new Date(taxCalDate.slice(0,7)+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+n);taxCalDate=d.toISOString().slice(0,10)}else taxCalDate=taxAdd(taxCalDate,n*(taxCalMode==='week'?7:1));taxCalSelected='';taxRender()}
+function taxRefresh(){taxUpdateCards();if(!document.querySelector('[data-admin-panel="calendar"]').hidden)taxRender()}
+$('tax-cal-prev').addEventListener('click',()=>taxMove(-1));$('tax-cal-next').addEventListener('click',()=>taxMove(1));$('tax-cal-today').addEventListener('click',()=>{taxCalDate=japanDatePlus(0);taxCalSelected='';taxRender()});$('tax-cal-mode').addEventListener('change',e=>{taxCalMode=e.target.value;taxCalSelected='';taxRender()});
+const taxRequested=new URLSearchParams(location.search).get('view');
+const taxViews=new Set([...document.querySelectorAll('[data-admin-panel]')].map(e=>e.dataset.adminPanel));
+$('owner-login-form').addEventListener('submit',e=>{e.preventDefault();if($('owner-admin-code').value.trim()!=='1234'){$('owner-login-alert').textContent='公開DEMOの管理コードは1234です。';return}$('owner-admin-code').value='';$('owner-login-alert').textContent='';$('owner-auth').hidden=true;$('owner-app').hidden=false;show(taxViews.has(taxRequested)?taxRequested:'dashboard')});$('owner-code-clear').addEventListener('click',()=>{$('owner-admin-code').value='';$('owner-admin-code').focus()});
+
 $('dashboard-date').textContent='表示日：'+new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'long',day:'numeric'}).format(new Date())+'｜架空データ・外部保存なし';
 $('visit-time').innerHTML=Array.from({length:48},(_,i)=>{const hh=String(Math.floor(i/2)).padStart(2,'0'),mm=i%2?'30':'00',t=hh+':'+mm;return '<option value="'+t+'">'+t+'</option>'}).join('');syncVisit();renderVisitList();syncDoc();renderNotes();show('dashboard');
 })();</script></body></html>
