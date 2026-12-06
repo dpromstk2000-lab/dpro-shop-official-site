@@ -1,0 +1,127 @@
+name: ORDER R9 Public Demo 14 Routes Live QA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/order-r9-public-demo-live-qa.yml']
+permissions:
+  contents: read
+concurrency:
+  group: order-r9-public-demo-live-qa
+  cancel-in-progress: false
+jobs:
+  live-qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser
+        run: |
+          npm install --no-save playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Verify public files and isolated browser operations
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs=require('fs'), crypto=require('crypto'), assert=require('assert/strict');
+          const {chromium}=require('playwright');
+          const BASE='https://dpro-shop.com', ENTRY='/order/demo.html', JS='/order/demo.js';
+          const OUT='order-r9-evidence'; fs.mkdirSync(OUT,{recursive:true});
+          const routes=[
+            ['admin','seller_admin','dashboard','今日の状況'],
+            ['buyer-order','buyer_a','new','新規発注'],
+            ['buyer-history','buyer_b','orders','注文一覧'],
+            ['buyer-catalog','buyer_a','catalog','商品・契約単価'],
+            ['sales','seller_sales','orders','注文一覧'],
+            ['ship','seller_shipper','shipping','出荷・分納'],
+            ['orders','seller_admin','orders','注文一覧'],
+            ['catalog','seller_admin','catalog','商品・契約単価'],
+            ['settings','seller_admin','settings','管理台帳（DEMO）'],
+            ['customers','seller_admin','customers','取引先・顧客管理'],
+            ['company','seller_admin','company','会社・営業所設定'],
+            ['line','seller_admin','line','公式LINE連携'],
+            ['staff','seller_admin','staff','スタッフ・権限'],
+            ['guide','seller_admin','guide','導入・顧客への案内']
+          ];
+          const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+          const expected={
+            [ENTRY]:'d61f68dd8c5eafbf5b9888cd7cdbbdf5f47c394681a526c4fc14e4f6ba622f32',
+            [JS]:'a300490d9aa78603b4cdef48dca5eac23ca62395c8714d8745dd77e828b4b397'
+          };
+          const report={sourceSha:process.env.GITHUB_SHA,checkedAt:new Date().toISOString(),files:{},tests:[],blockedRequests:[],pass:false};
+          const save=()=>fs.writeFileSync(OUT+'/QA_RESULT.json',JSON.stringify(report,null,2));
+          async function check(name,fn){const item={name,pass:false};report.tests.push(item);try{await fn();item.pass=true;}catch(e){item.error=e.message;throw e;}finally{save();}}
+          async function published(){
+            for(const p of [ENTRY,JS])assert.equal(sha(fs.readFileSync('.'+p)),expected[p],'Unexpected checkout content '+p);
+            for(let i=0;i<20;i++){
+              let ok=true;
+              for(const p of [ENTRY,JS]){
+                try{const r=await fetch(BASE+p+'?r9qa='+Date.now(),{redirect:'error',signal:AbortSignal.timeout(10000)});const actual=sha(Buffer.from(await r.arrayBuffer()));report.files[p]={status:r.status,sha256:actual,expected:expected[p]};if(!r.ok||actual!==expected[p])ok=false;}catch(e){ok=false;report.files[p]={error:e.message};}
+              }
+              save();if(ok)return;
+              await new Promise(r=>setTimeout(r,10000));
+            }
+            throw Error('Published files do not match the R9 candidate');
+          }
+          async function context(browser,viewport){
+            const ctx=await browser.newContext({viewport,serviceWorkers:'block',permissions:[]});
+            await ctx.route('**/*',async r=>{
+              const req=r.request(),u=new URL(req.url());
+              if(u.origin===BASE&&['GET','HEAD'].includes(req.method())&&[ENTRY,JS].includes(u.pathname))return r.continue();
+              report.blockedRequests.push({method:req.method(),url:u.origin+u.pathname});return r.abort();
+            });
+            return ctx;
+          }
+          async function login(p,key,wrong=false){
+            const u=BASE+ENTRY+(key===null?'':'?r9='+encodeURIComponent(key));
+            await p.goto(u,{waitUntil:'domcontentloaded'});
+            await p.locator('#loginForm').waitFor();assert.equal(await p.locator('#menu').isVisible(),false);
+            if(wrong){await p.locator('[name=code]').fill('9999');await p.locator('#loginForm button').click();await p.getByText('DEMOコードが違います。1234を入力してください。',{exact:false}).waitFor();assert.equal(await p.locator('#menu').isVisible(),false);}
+            await p.locator('[name=code]').fill('1234');await p.locator('#loginForm button').click();await p.locator('#roleSelect').waitFor();
+          }
+          async function main(){
+            await check('published exact R9 files',published);
+            const browser=await chromium.launch({headless:true});
+            try{
+              for(const [device,viewport] of [['pc',{width:1440,height:1000}],['mobile',{width:390,height:844}]]){
+                for(const [key,role,view,title] of routes){
+                  await check(device+' '+key,async()=>{
+                    const ctx=await context(browser,viewport);const p=await ctx.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
+                    try{await login(p,key,key==='admin');assert.equal(await p.locator('#roleSelect').inputValue(),role);assert.equal(await p.locator('#menu button.active').getAttribute('data-page'),view);assert.equal(await p.locator('#main h1').innerText(),title);assert.match(await p.locator('#main .ribbon').innerText(),/架空データ/);
+                      if(key==='buyer-history'){const t=await p.locator('#main').innerText();assert.match(t,/DEMO-1002/);assert.doesNotMatch(t,/DEMO-1001|DEMO-1003/);}
+                      if(key==='ship')assert.doesNotMatch(await p.locator('#main').innerText(),/参考単価|¥/);
+                      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'viewport horizontal overflow');assert.deepEqual(errors,[]);
+                      await p.screenshot({path:OUT+'/'+device+'-'+key+'.png',fullPage:true});
+                    }finally{await ctx.close();}
+                  });
+                }
+              }
+              await check('invalid route fallback and logout',async()=>{const ctx=await context(browser,{width:1440,height:1000});try{const p=await ctx.newPage();await login(p,'__proto__',true);assert.equal(await p.locator('#menu button.active').getAttribute('data-page'),'dashboard');await p.locator('[data-action=logout]').click();await p.locator('#loginForm').waitFor();}finally{await ctx.close();}});
+              await check('synthetic order approval partial shipment completion and reload',async()=>{
+                const ctx=await context(browser,{width:1440,height:1000});try{
+                  const p=await ctx.newPage();await login(p,'buyer-order');
+                  await p.locator('[name=q_p1]').fill('3');await p.locator('#newOrderForm button[type=submit]').click();await p.getByText('DEMO-1004',{exact:true}).waitFor();
+                  await p.locator('#roleSelect').selectOption('seller_sales');await p.locator('#menu [data-page=orders]').click();await p.locator('[data-action=confirm][data-id=DEMO-1004]').click();
+                  assert.match(await p.locator('tr').filter({hasText:'DEMO-1004'}).innerText(),/承認済み/);
+                  await p.locator('#roleSelect').selectOption('seller_shipper');await p.locator('#menu [data-page=shipping]').click();let form=p.locator('.shipForm[data-id=DEMO-1004]');await form.locator('[name=ship_p1]').fill('1');await form.locator('button[type=submit]').click();assert.match(await p.locator('#feedback').innerText(),/分納/);
+                  form=p.locator('.shipForm[data-id=DEMO-1004]');await form.locator('[name=ship_p1]').fill('2');await form.locator('button[type=submit]').click();assert.match(await p.locator('#feedback').innerText(),/出荷完了/);
+                  await p.locator('#roleSelect').selectOption('buyer_a');await p.locator('#menu [data-page=orders]').click();assert.match(await p.locator('tr').filter({hasText:'DEMO-1004'}).innerText(),/出荷完了/);
+                  await p.reload({waitUntil:'domcontentloaded'});await p.locator('#loginForm').waitFor();await p.locator('[name=code]').fill('1234');await p.locator('#loginForm button').click();await p.locator('#menu [data-page=orders]').click();assert.doesNotMatch(await p.locator('#main').innerText(),/DEMO-1004/);
+                }finally{await ctx.close();}
+              });
+              await check('no business API or outbound requests',async()=>{const unwanted=report.blockedRequests.filter(x=>!(x.method==='GET'&&x.url===BASE+'/favicon.ico'));assert.deepEqual(unwanted,[]);});
+              report.pass=true;
+            }finally{await browser.close();save();}
+          }
+          main().then(()=>console.log('PASS '+report.tests.length+' checks')).catch(e=>{console.error(e);save();process.exitCode=1});
+          NODE
+      - name: Upload QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: order-r9-live-evidence
+          path: order-r9-evidence/
+          if-no-files-found: warn
