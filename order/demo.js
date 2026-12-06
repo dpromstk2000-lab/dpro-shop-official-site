@@ -1,4 +1,5 @@
 'use strict';
+// R9 ORDER direct operation entry 20261206 (local-only mock).
 // DPRO ORDER PUBLIC DEMO. Entirely local, no fetch, credentials, storage or real DB access.
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -46,7 +47,7 @@ const remaining=o=>o.lines.some(line=>line.qty>line.shipped);
 const statusHTML=s=>`<span class="tag ${esc(s)}">${esc(statuses[s]||s)}</span>`;
 function notify(msg,issue=false){flash=(issue?'⚠ ':'✓ ')+msg;render();}
 function reset(){data=initialData();roleKey='seller_admin';page='dashboard';focusedOrder=null;selectedBuyer='a';selectedLineBuyer=null;customerQuery='';flash='';render();}
-function loginHTML(){return `<section class="panel login"><p class="eyebrow">DPRO ORDER / PUBLIC DEMO</p><h1>受発注システムを体験</h1><p class="lead">メールアドレス・個人情報は不要です。卸売管理者から開始し、顧客の発注、営業の承認、出荷までを体験できます。</p><div class="note"><b>公開DEMO共通コード：1234</b><br>このコードは本番ログインには利用できません。</div><form id="loginForm"><p><label class="field">DEMOコード<input name="code" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234" required></label></p><button class="btn" type="submit">DEMOを開始する</button></form><div id="feedback" role="status">${esc(flash)}</div><p class="muted">データはこの画面の中だけ。画面を更新すると元に戻ります。</p></section>`;}
+function loginHTML(){return `<section class="panel login"><p class="eyebrow">DPRO ORDER / PUBLIC DEMO</p><h1>受発注システムを体験</h1><p class="lead">メールアドレス・個人情報は不要です。指定した業務画面から開始します。指定なしの場合は卸売管理者から開始します。画面切替で顧客の発注、営業の承認、出荷まで体験できます。</p><div class="note"><b>公開DEMO共通コード：1234</b><br>このコードは本番ログインには利用できません。</div><form id="loginForm"><p><label class="field">DEMOコード<input name="code" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234" required></label></p><button class="btn" type="submit">DEMOを開始する</button></form><div id="feedback" role="status">${esc(flash)}</div><p class="muted">データはこの画面の中だけ。画面を更新すると元に戻ります。</p></section>`;}
 const menuEntries=[['dashboard','今日の状況'],['guide','導入・顧客への案内'],['orders','注文一覧'],['catalog','商品・単価'],['new','新規発注'],['shipping','出荷処理'],['settings','管理台帳'],['customers','取引先・顧客管理'],['company','会社・営業所設定'],['line','LINE連携'],['staff','スタッフ・権限']];
 function render(){
   $('#menu').hidden=!entered;
@@ -225,7 +226,13 @@ function onSubmit(e){
  try{
   if(form.id==='loginForm'){
     if(new FormData(form).get('code')!=='1234')throw Error('DEMOコードが違います。1234を入力してください。');
-    entered=true;roleKey='seller_admin';page='dashboard';flash='卸売管理者の画面を表示しました。導入・顧客への案内から運用の流れを確認できます。';render();return;
+    // R9-D: finite key-to-role/page mapping in the isolated public mock, not real authorization.
+    const r9Routes = {"admin":["seller_admin","dashboard"],"buyer-order":["buyer_a","new"],"buyer-history":["buyer_b","orders"],"buyer-catalog":["buyer_a","catalog"],"sales":["seller_sales","orders"],"ship":["seller_shipper","shipping"],"orders":["seller_admin","orders"],"catalog":["seller_admin","catalog"],"settings":["seller_admin","settings"],"customers":["seller_admin","customers"],"company":["seller_admin","company"],"line":["seller_admin","line"],"staff":["seller_admin","staff"],"guide":["seller_admin","guide"]};
+    const r9Key = new URLSearchParams(location.search).get('r9');
+    const r9Target = Object.hasOwn(r9Routes,r9Key) ? r9Routes[r9Key] : ['seller_admin','dashboard'];
+    entered=true;roleKey=r9Target[0];page=r9Target[1];
+    flash=roleKey==='seller_admin'&&page==='dashboard'?'卸売管理者の画面を表示しました。導入・顧客への案内から運用の流れを確認できます。':current().name+' の指定画面を表示しました。';
+    render();return;
   }
   if(!entered)throw Error('まずDEMOに入ってください。');
   const fd=new FormData(form);
