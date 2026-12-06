@@ -163,7 +163,7 @@ jobs:
                 for(const [key,role,view,title] of routes){
                   await check(device+' '+key,async()=>{
                     const ctx=await context(browser,viewport);const p=await ctx.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
-                    try{await login(p,key,key==='admin');assert.equal(await p.locator('#roleSelect').inputValue(),role);assert.equal(await p.locator('#menu button.active').getAttribute('data-page'),view);assert.equal(await p.locator('#main h1').innerText(),title);assert.match(await p.locator('#main .ribbon').innerText(),/架空データ/);
+                    try{await login(p,key,key==='admin');assert.equal(await p.locator('#roleSelect').inputValue(),role);assert.equal(await p.locator('#menu button.active').getAttribute('data-page'),view);assert.equal(await p.locator('#main h1').innerText(),title);const commonRibbon=p.locator('#main .ribbon').filter({hasText:'架空データを使った公開DEMO'});assert.equal(await commonRibbon.count(),1,'common DEMO warning');assert.match(await commonRibbon.innerText(),/架空データ/);if(key==='line'){const lineRibbon=p.locator('#main .ribbon').filter({hasText:'DEMO：LINE公式アカウントには接続していません。'});assert.equal(await lineRibbon.count(),1,'LINE-specific DEMO warning');assert.match(await lineRibbon.innerText(),/本番DB書き込みは一切ありません/);}
                       if(key==='buyer-history'){const t=await p.locator('#main').innerText();assert.match(t,/DEMO-1002/);assert.doesNotMatch(t,/DEMO-1001|DEMO-1003/);}
                       if(key==='ship')assert.doesNotMatch(await p.locator('#main').innerText(),/参考単価|¥/);
                       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'viewport horizontal overflow');assert.deepEqual(errors,[]);
