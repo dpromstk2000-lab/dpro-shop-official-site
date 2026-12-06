@@ -1,0 +1,190 @@
+name: DPRO Official Site R7 - navigation and catalog consistency
+'on':
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dpro-official-r7-main
+  cancel-in-progress: false
+jobs:
+  r7:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Verify pinned source and prepare minimal patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/dpro_r7_patch.py <<'PY_R7'
+          from pathlib import Path
+          import re, json, hashlib, subprocess, zipfile, collections
+          from html.parser import HTMLParser
+          EXPECTED = {'index.html': '9994b227451fa32cb6d84c8178ea67bb6bea3617', 'systems/index.html': '20d7de10f06931617b8fc79569643395114f150e', 'pricing.html': 'ade57b0f0cf1cbd3a190cd45aaeca419aabf69ae', 'line-build.html': '6d86bb2816f1718de2b7e46ed09fd426ad9e1cf3', 'line-operation.html': 'e0abc1830efe8caf81c1358427b330823fc8ca89', 'website.html': 'e1df9ff6a40c9690d3f63612126e7d15c4477328', 'about.html': '159c111662884fb1576beb0dbd214a89d2d61b3d', 'contact.html': 'cc63eb0abb9b28a9673b584c51e8c265dd726ec3', 'reservation.html': '32534d1cd6c846fe3686cc6e84b3942e562d2dd0', 'site-config.js': 'f63b610b96ecd0f975617c5121fa80171a6fe305', 'home-bundle.js': '40eed81b4ab9bba734354e64668cba73f3f8170d', 'reservation-entry.js': 'b63cbe659f946f83fae2f67d2149d1b3fccdf479', 'systems/systems.js': '961a17a474c38fc1e9cb6ded1a2912de006ce5f8'}
+          ROUTES = {'hair': ['HAIR', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/hair-salon.html'], 'nail': ['NAIL', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/nail.html'], 'esthe': ['ESTHE', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/esthe.html'], 'osteopathic': ['SEITAI', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/osteopathic.html'], 'dental': ['DENTAL', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/dental.html'], 'medical': ['MEDICAL', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/medical.html'], 'vet': ['VET', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/pet-care.html'], 'cleaning': ['CLEANING', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/cleaning.html'], 'repair': ['REPAIR', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/repair.html'], 'takeout': ['TAKEOUT', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/takeout.html'], 'salon': ['SALON', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/salon.html'], 'bakery': ['BAKERY', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/bakery.html'], 'cake': ['CAKE', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/cake.html'], 'eye-salon': ['EYE', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/eye-salon.html'], 'yoga': ['YOGA', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/yoga.html'], 'gym': ['GYM', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/gym.html'], 'estate': ['ESTATE', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/estate.html'], 'buyback': ['BUYBACK', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/buyback.html'], 'photo-studio': ['PHOTO', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/photo-studio.html'], 'reform': ['REFORM', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/reform.html'], 'tax-accounting': ['TAX', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/tax-accounting.html'], 'school': ['SCHOOL', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/school.html'], 'funeral': ['FUNERAL', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/funeral.html'], 'stay': ['STAY', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/stay.html'], 'used-car': ['CAR', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/used-car.html'], 'dayservice': ['DAYCARE', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/dayservice.html'], 'caretaxi': ['CARETAXI', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/caretaxi.html'], 'senior-meal-delivery': ['HAISHOKU', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/senior-meal-delivery.html'], 'housekeep': ['HOUSEKEEP', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/housekeep.html'], 'disposal': ['DISPOSAL', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/disposal.html'], 'gyosei': ['GYOSEI', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/gyosei.html'], 'shiho': ['SHIHO', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/shiho.html'], 'chosashi': ['CHOSASHI', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/chosashi.html'], 'cosmetics': ['COSMETICS', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/cosmetics.html'], 'flower-shop': ['FLOWER', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/flower-shop.html'], 'home-nursing': ['HOMENURSING', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/home-nursing.html'], 'careplan': ['CAREPLAN', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/careplan.html'], 'welfare-equipment': ['WELFARE', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/welfare-equipment.html'], 'yakiniku': ['YAKINIKU', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/yakiniku.html'], 'houkago-dayservice': ['HOUKAGO', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/houkago-dayservice.html'], 'gakudo': ['GAKUDO', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/gakudo.html'], 'pet-salon': ['PETSALON', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/pet-salon.html'], 'btype': ['BTYPE', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/btype.html'], 'car-service': ['KSH', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/car-service.html'], 'green-rental': ['GREEN', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/green-rental.html'], 'homecare': ['HOMECARE', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/homecare.html'], 'izakaya': ['IZAKAYA', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/izakaya.html'], 'sharoushi': ['CONSULT', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/sharoushi.html'], 'sodan': ['SODAN', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/sodan.html'], 'shuttle': ['SHUTTLE', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/welfare-shuttle.html'], 'salesnavi': ['SALESNAVI', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/salesnavi.html'], 'visit-ahaki': ['VISIT_AHAKI', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/visit-ahaki.html'], 'landscape-exterior': ['LANDSCAPE_EXTERIOR', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/landscape-exterior.html'], 'pest-env': ['DPRO_PEST_ENV', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/pest-env.html'], 'clinic-shuttle': ['CLINIC_SHUTTLE', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/clinic-shuttle.html'], 'maintenance': ['MAINTENANCE', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/maintenance.html'], 'order': ['ORDER', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/order.html'], 'construction': ['CONSTRUCTION', 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/construction.html']}
+          BASE = "https://dpromstk2000-lab.github.io/dpro-line-systems-site/"
+          RED = BASE + "systems.html#browse"
+          GREEN = BASE + "systems.html?view=demo#browse"
+          N = len(ROUTES)
+          assert N == 58
+
+          def sha(b):
+              return hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
+
+          def once(s,a,b):
+              assert s.count(a)==1, f"Marker mismatch: {a[:100]} count={s.count(a)}"
+              return s.replace(a,b,1)
+
+          def common(s):
+              s=re.sub(r'(data-product-count(?:="[^"]*")?>)5[145](?=<)',lambda m:m[1]+str(N),s)
+              s=re.sub(r'productCount: 5[145]\b',f'productCount: {N}',s)
+              s=re.sub(r'5[145](?=(?:製品|システム|業種別システム|の業種別(?:DPRO)?システム))',str(N),s)
+              s=s.replace('業種別に完成した58製品','業種別に登録した58製品').replace('完成済み58製品','登録済み58製品')
+              s=s.replace('58の完成DPROシステム','58の登録DPROシステム').replace('業種別の完成DPROシステムを一覧で確認。','業種別の登録DPROシステムを一覧で確認。')
+              s=re.sub(r'(58(?:</span>)?)の完成システム',r'\1の業種別システム',s).replace('あなたの業種に、もう完成した仕組みがあります。','あなたの業種に合う仕組みを探せます。')
+              s=s.replace('LIVE DEMO PRODUCTS','登録製品').replace('COMPLETED CATALOG','PRODUCT CATALOG')
+              s=s.replace('赤いPRODUCT SITEでは、','製品サイトでは、').replace('PRODUCT SITEで実際に触る ↗','無料操作体験を見る ↗')
+              # Update only generic root anchors; keep all product-specific destinations unchanged.
+              def anchor(m):
+                  a=m[0]
+                  if not re.search(r'href=["\']'+re.escape(BASE)+r'["\']',a): return a
+                  plain=re.sub(r'<[^>]+>','',a)
+                  target=GREEN if re.search(r'触る|操作体験|実際に触|実画面|LIVE DEMO|実際に動く',plain) else RED
+                  if re.search(r'class="[^"]*nav__product',a):
+                      target=RED
+                      a=a[:a.index('>')+1]+f'赤｜製品一覧（{N}件） ↗</a>'
+                  elif target==GREEN and '<b>' not in a and '<strong>' not in a:
+                      a=a[:a.index('>')+1]+'緑｜無料操作体験 ↗</a>'
+                  a=a.replace(BASE,target).replace('data-product-site','data-r7-direct').replace('data-system-site-link','data-r7-direct')
+                  if target==GREEN and 'style=' not in a.split('>',1)[0] and re.search(r'class="[^"]*(?:button|btn)',a):
+                      a=a.replace('<a ','<a style="background:#12634D;color:#fff" ',1)
+                  return a
+              s=re.sub(r'<a\b[^>]*>[\s\S]*?</a>',anchor,s,flags=re.I)
+              return s
+
+          def style_links(red=RED,green=GREEN,official='pricing',consult='contact',compact=False):
+              return (f'<div class="r7-choice" aria-label="知る・試す・導入する" style="display:flex;flex-wrap:wrap;gap:10px;margin:16px 0;justify-content:center">'
+                      f'<a style="display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:9px 16px;border-radius:10px;background:#A41046;color:white;text-decoration:none;font-weight:700" href="{red}" target="_blank" rel="noopener">赤｜製品紹介・業種から探す ↗</a>'
+                      f'<a style="display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:9px 16px;border-radius:10px;background:#12634D;color:white;text-decoration:none;font-weight:700" href="{green}" target="_blank" rel="noopener">緑｜無料操作体験 ↗</a>'
+                      f'<a style="display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:9px 16px;border-radius:10px;background:#285CA0;color:white;text-decoration:none;font-weight:700" href="{official}">青｜料金・導入条件</a>'+
+                      (f'<a style="display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:9px 16px;border-radius:10px;background:#fff;color:#285CA0;border:1px solid #285CA0;text-decoration:none;font-weight:700" href="{consult}">WEBで無料相談</a>' if not compact else '')+'</div>')
+
+          def transform(p,s):
+              if p=='systems/index.html':
+                  # The 55 legacy filter cards remain 55. The three new cards remain separately listed.
+                  assert len(re.findall(r'data-system-category=',s))==55
+                  assert len(re.findall(r'class="sys33-card"',s))==N
+                  assert all(f'id="dpro-{x}-entry"' in s for x in ['maintenance-57','order-58','construction-59'])
+                  s=once(s,'<p>ここはDPRO SHOPの<strong>公式説明サイト</strong>です。業種ごとの課題、主要機能、導入後の変化、料金を確認したあと、赤いPRODUCT SITEで実際の完成システムを操作できます。</p>', '<p>青の公式サイトでは、導入条件・料金・連携方法を確認できます。業種を探すなら赤の製品紹介、実際に試すなら緑の無料操作体験へ。登録58製品のうち新規3製品は商用準備中です。</p>')
+                  old='<div class="sys33-actions"><a class="sys33-btn sys33-btn--blue" href="#catalog">55システムから探す</a><a class="sys33-btn sys33-btn--red" href="'+BASE+'" target="_blank" rel="noopener">PRODUCT SITEで実際に触る ↗</a></div>'
+                  s=once(s,old,style_links(official='../pricing',consult='../contact')+'<p><a href="#catalog" style="color:inherit;text-decoration:underline">既存の公式業種別導入ガイドを見る（55件＋新規3件）</a></p>')
+                  s=once(s,'<small>BLUE / OFFICIAL</small><strong>詳しく理解する</strong><span>課題・機能・導入前後・料金・相談</span>','<small>RED / PRODUCT</small><strong>製品を知る</strong><span>業種・主要機能・導入資料</span>')
+                  s=once(s,'<article class="sys33-role sys33-role--blue"><small>RED / PRODUCT','<article class="sys33-role sys33-role--red"><small>RED / PRODUCT')
+                  s=once(s,'<article class="sys33-role sys33-role--red"><small>RED / PRODUCT</small><strong>実際に触る</strong><span>55製品・PC・スマホ・iPad・デモ操作</span>','<article class="sys33-role sys33-role--red" style="background:#12634D;color:#fff"><small style="color:inherit">GREEN / DEMO</small><strong style="color:inherit">無料で試す</strong><span style="color:inherit">管理DEMO・業務・役割別体験</span>')
+                  s=once(s,'<small>55 OFFICIAL GUIDES</small><h2>55の業種別システム<span class="dpro-jp-keep">から、</span><br>自分の業種を探す。</h2>','<small>55 OFFICIAL GUIDES</small><h2>従来の公式導入ガイド55件</h2>')
+                  s=once(s,'<b>55</b><span>DPRO LINE SYSTEMS','<b>58</b><span>DPRO LINE SYSTEMS')
+                  s=s.replace('OFFICIAL SITEとPRODUCT SITEの役割','製品紹介・無料体験・公式サイトの役割')
+                  s=s.replace('赤いPRODUCT SITEで実際の完成システムを操作できます。','赤の製品紹介・緑の無料操作体験へ進めます。')
+                  s=s.replace('青の公式サイトで仕組みを理解し、PRODUCT SITEで実際に操作。','青の公式サイトで導入条件を確認し、赤の製品紹介・緑の無料体験へ。')
+                  # Keep structured data for original 55 guides, rather than claiming a 58-item ItemList.
+                  s=common(s).replace('公式導入ガイド58件','公式導入ガイド55件')
+                  s=s.replace('従来の公式導入ガイド55件','従来の公式導入ガイド55件')
+                  s=s.replace('説明を読んだら、<br>次は本物を触る。','製品を選ぶ。<br>無料で操作を試す。')
+                  s=s.replace('PRODUCT SITEへ ↗','無料操作体験へ ↗')
+                  s=s.replace('href="'+RED+'" target="_blank" rel="noopener"><b>58</b>','href="'+GREEN+'" target="_blank" rel="noopener"><b>58</b>')
+                  return s
+              if p=='index.html':
+                  marker='<div class="v32-actions">'
+                  s=once(s,marker,'<div class="r7-top-services" style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:16px 0"><a style="color:inherit;text-decoration:underline;padding:5px 10px" href="line-build">LINE公式構築</a><a style="color:inherit;text-decoration:underline;padding:5px 10px" href="website">ホームページ制作</a><a style="color:inherit;text-decoration:underline;padding:5px 10px" href="systems/">業種別DPROシステム</a></div>'+style_links(compact=True)+marker)
+                  s=once(s,'DPRO SHOP公式サイトでは、業種ごとの仕組み・機能・導入条件を詳しく説明。DPRO LINE SYSTEMS PRODUCT SITEでは、55の業種別システムを比較し、実際の画面を操作できます。','青の公式サイトは料金・導入相談。赤の製品紹介で業種や機能を確認し、緑の無料操作体験で管理画面・業務を試せます。登録58製品には商用準備中の新規3製品を含みます。')
+                  s=once(s,'<span class="is-official">DPRO SHOP</span><span class="is-product">PRODUCT SITE</span>','<span class="is-official">青｜料金・相談</span><span class="is-product">赤｜製品紹介</span><span style="background:#12634D;color:#fff;padding:6px 10px;border-radius:8px">緑｜無料体験</span>')
+                  s=once(s,'<div class="v32-product-actions"><a class="or-button v321-official-systems" href="systems/">OFFICIAL / 55システムの説明を見る</a><a class="or-button v321-product-cta" data-product-site href="'+BASE+'" rel="noopener" target="_blank">PRODUCT SITEで実際に触る ↗</a></div>',style_links())
+              if p in ['site-config.js','home-bundle.js']:
+                  s=s.replace('55システムの公式説明を見る','料金・導入ガイドを見る').replace('href="${PRODUCT_SITE}" target="_blank" rel="noopener">PRODUCT SITEで実際に触る ↗','href="'+GREEN+'" target="_blank" rel="noopener">無料操作体験を見る ↗')
+              if p in ['home-bundle.js','reservation-entry.js']:
+                  s=s.replace('href="systems/">55システムから業種で探す','href="'+RED+'">製品一覧から業種で探す')
+              if p=='systems/systems.js':
+                  s=once(s,'const exceptions = {vet:"pet-care.html",hair:"hair-salon.html",shuttle:"welfare-shuttle.html"};','const r7Routes = '+json.dumps(ROUTES,ensure_ascii=False,separators=(',',':'))+';')
+                  old='if (!slug || slug==="systems" || slug==="index") return PRODUCT_BASE;\n    return `${PRODUCT_BASE}systems/${exceptions[slug] || `${slug}.html`}`;'
+                  new='return r7Routes[slug]?.[1] || "'+RED+'";'
+                  s=once(s,old,new)
+                  s=once(s,'  const ensureV33Css = () => {','  const demoUrl = () => { const code=r7Routes[currentSlug()]?.[0]; return code ? PRODUCT_BASE+"product-guide.html?code="+encodeURIComponent(code)+"&view=demo" : "'+GREEN+'"; };\n  const ensureV33Css = () => {')
+                  s=s.replace('青で詳しく理解し、赤で実際に触る。','赤で製品を知る。緑で試す。青で導入を相談する。')
+                  s=s.replace('55システム説明','公式導入ガイド')
+                  s=s.replace('PRODUCT SITE / 実際に触る ↗','赤｜製品紹介 ↗').replace('このシステムを実際に触る ↗','赤｜製品紹介 ↗').replace('RED / PRODUCT SITEで実際に触る ↗','赤｜製品紹介 ↗').replace('PRODUCT SITEでこのシステムを触る ↗','赤｜製品紹介 ↗')
+                  s=s.replace('<a href="${productDetailUrl()}" target="_blank" rel="noopener">赤｜製品紹介 ↗</a></section>','<div><a href="${productDetailUrl()}" target="_blank" rel="noopener">赤｜製品紹介 ↗</a><a href="${demoUrl()}" target="_blank" rel="noopener" style="background:#12634D;color:#fff;margin-top:8px">緑｜無料操作体験 ↗</a></div></section>')
+                  s=s.replace('>赤｜製品紹介 ↗</a></div></div>`);','>赤｜製品紹介 ↗</a><a class="v33sys-runtime-role__red" style="background:#12634D;color:#fff" href="${demoUrl()}" target="_blank" rel="noopener">緑｜無料操作体験 ↗</a></div></div>`);')
+                  s=s.replace('RED / PRODUCT EXPERIENCE','RED / PRODUCT ・ GREEN / DEMO').replace('次は完成システムを<span class="dpro-jp-keep">実際に操作。</span>','製品を知り、<span class="dpro-jp-keep">無料で試す。</span>')
+                  return s
+              if p=='pricing.html':
+                  s=s.replace('料金を確認したら、<span data-product-count>55</span>の完成システムを実際に触る。','料金を確認したら、<span data-product-count>58</span>の登録製品から選ぶ。')
+              return common(s)
+
+          class CheckHTML(HTMLParser):
+              def __init__(self): super().__init__(); self.ids=[];self.links=[];self.money=[]
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if 'id' in a:self.ids.append(a['id'])
+                  if tag=='a' and 'href' in a:self.links.append(a['href'])
+
+          def audit(p,old,new):
+              # Unchanged files are permitted but excluded from delivery.
+              assert collections.Counter(re.findall(r'[\d,]+円',old))==collections.Counter(re.findall(r'[\d,]+円',new)), f'Price drift {p}'
+              assert old.count('https://lin.ee/YxJGXV6D')==new.count('https://lin.ee/YxJGXV6D'),f'LINE drift {p}'
+              if p.endswith('.html'):
+                  a,b=CheckHTML(),CheckHTML();a.feed(old);b.feed(new)
+                  assert collections.Counter(a.ids)==collections.Counter(b.ids),f'Existing IDs changed {p}'
+                  # Generic product-site root and same-page catalog CTA may move; everything else must remain.
+                  removed=collections.Counter(a.links)-collections.Counter(b.links)
+                  assert not (set(removed)-{BASE,'#catalog','systems/'}),f'Unexpected removed link {p}: {removed}'
+              if p=='systems/index.html':
+                  assert new.count('data-system-category=')==55 and new.count('class="sys33-card"')==58
+                  assert 'data-filter-count="all">55' in new and 'data-system-result-count>55件' in new
+                  assert '商用本番は準備中です' in new and '商用本番公開準備中' in new
+              if p=='index.html' or p=='systems/index.html':
+                  assert RED in new and GREEN in new and '#A41046' in new and '#12634D' in new and '#285CA0' in new
+              if p=='systems/systems.js': assert 'const demoUrl' in new and '${demoUrl()}' in new
+
+          if __name__=='__main__':
+              originals={p:Path(p).read_bytes() for p in EXPECTED}
+              for p,b in originals.items():
+                  assert sha(b)==EXPECTED[p],f'Source changed since R7 review: {p}; abort before writing'
+              changes={}
+              for p,b in originals.items():
+                  old=b.decode('utf-8');new=transform(p,old);audit(p,old,new);
+                  if new!=old: changes[p]=new
+              for slug,(code,url) in ROUTES.items(): assert Path('systems',slug+'.html').is_file(),f'Official route missing: {slug}'
+              for p,new in changes.items(): Path(p).write_bytes(new.encode('utf-8'))
+              for p in changes:
+                  if p.endswith('.js'): subprocess.run(['node','--check',p],check=True)
+              subprocess.run(['git','diff','--check'],check=True)
+              with zipfile.ZipFile('/tmp/DPRO_R7_OFFICIAL_ROOT.zip','w',zipfile.ZIP_DEFLATED) as z:
+                  for p in changes:z.write(p,p)
+              report={'base_sha':EXPECTED,'new_sha':{p:sha(s.encode()) for p,s in changes.items()},'changed':list(changes),'registered_products':N,'legacy_filter_cards':55,'new_prelaunch_cards':3,'source_guard':'passed','static_audit':'passed','js_syntax':'passed','live_browser':'not_run','business_api':'not_run'}
+              Path('/tmp/DPRO_R7_QA.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+              print(json.dumps(report,ensure_ascii=False,indent=2))
+          PY_R7
+          python3 /tmp/dpro_r7_patch.py
+      - name: Save patch and audit evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: DPRO_R7_OFFICIAL_PATCH_AND_QA
+          path: |
+            /tmp/DPRO_R7_OFFICIAL_ROOT.zip
+            /tmp/DPRO_R7_QA.json
+      - name: Commit only verified marketing changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --check
+          git diff --stat
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- index.html systems/index.html pricing.html line-build.html line-operation.html website.html about.html contact.html reservation.html site-config.js home-bundle.js reservation-entry.js systems/systems.js
+          if git diff --cached --quiet; then echo 'No changes'; exit 0; fi
+          git commit -m 'DPRO official R7: distinguish product introduction, demo and adoption'
+          git push origin HEAD:main
