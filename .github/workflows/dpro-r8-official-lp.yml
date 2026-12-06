@@ -1,0 +1,97 @@
+name: DPRO R8 Official LP links - three products only
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: integrate = add three guarded LP links; live-qa = verify public official pages
+        required: true
+        default: integrate
+        type: choice
+        options:
+          - integrate
+          - live-qa
+permissions:
+  contents: write
+concurrency:
+  group: dpro-r8-official-lp-links
+  cancel-in-progress: false
+jobs:
+  official:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare and validate minimal source patch
+        if: inputs.mode == 'integrate'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/r8-official
+          python3 - <<'PY_R8'
+          from pathlib import Path
+          import hashlib,re,json
+          base='https://dpromstk2000-lab.github.io/dpro-line-systems-site/'
+          items={
+           'systems/maintenance.html':('80230e7b2205062767d8e229489c8c165b13846f','<a class="btn darkghost" href="'+base+'flyer-maintenance.html" target="_blank" rel="noopener noreferrer">A4チラシ・印刷 ↗</a>','btn darkghost','lp-maintenance.html'),
+           'systems/order.html':('fcabf2ac98455292e2ae26af698e3bc319433631','<a class="btn alt" href="'+base+'order.html" target="_blank" rel="noopener">PRODUCT SITEで詳しく見る</a>','btn alt','lp-order.html'),
+           'systems/construction.html':('62e591d04cfe5d74b674dac135bd0154633cb322','<a class="button button-ghost" href="'+base+'flyer-construction.pdf" target="_blank" rel="noopener">A4資料を見る</a>','button button-ghost','lp-construction.html')}
+          def sha(b):return hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
+          new={}
+          for p,(h,anchor,cls,lp) in items.items():
+           b=Path(p).read_bytes();assert sha(b)==h,'Source changed; no edit: '+p
+           s=b.decode(); assert s.count(anchor)==1 and base+lp not in s,p
+           link=f'<a class="{cls}" href="{base+lp}" target="_blank" rel="noopener noreferrer">導入資料を見る ↗</a>'
+           new[p]=s.replace(anchor,anchor+link,1);assert new[p].replace(link,'',1)==s
+          for p,s in new.items():Path(p).write_bytes(s.encode())
+          print(json.dumps({'changed':list(new),'old_content':'exactly preserved','new_lp_links':[base+v[-1] for v in items.values()],'business_changes':False},ensure_ascii=False,indent=2))
+          PY_R8
+          git diff --check
+          git diff > /tmp/r8-official/official.patch
+      - name: Commit three official marketing links only
+        if: inputs.mode == 'integrate'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- systems/maintenance.html systems/order.html systems/construction.html
+          test "$(git diff --cached --name-only | wc -l)" -eq 3
+          test -z "$(git diff --name-only)"
+          git commit -m 'DPRO R8: add dedicated LP links to three official guides'
+          git push origin HEAD:main
+          git rev-parse HEAD | tee /tmp/r8-official/commit.txt
+      - name: Public official link QA (GET only)
+        if: inputs.mode == 'live-qa'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/r8-official
+          python3 - <<'PY'
+          import urllib.request, json
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Links(HTMLParser):
+              def __init__(self): super().__init__(); self.links=[]
+              def handle_starttag(self,tag,attrs):
+                  if tag=='a': self.links.append(dict(attrs).get('href'))
+          rows=[]
+          for slug in ['maintenance','order','construction']:
+              url='https://dpro-shop.com/systems/'+slug+'.html'
+              lp='https://dpromstk2000-lab.github.io/dpro-line-systems-site/lp-'+slug+'.html'
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'DPRO public QA'}),timeout=30) as r:
+                      p=Links();p.feed(r.read().decode('utf-8'));assert p.links.count(lp)==1,(url,p.links.count(lp))
+                  with urllib.request.urlopen(lp,timeout=30) as r: assert r.status==200
+                  rows.append({'slug':slug,'url':url,'lp':lp,'status':'PASS'})
+              except Exception as e: rows.append({'slug':slug,'status':'FAIL','error':str(e)})
+          Path('/tmp/r8-official/live.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2));print(json.dumps(rows,ensure_ascii=False,indent=2));assert all(x['status']=='PASS' for x in rows)
+          PY
+      - name: Preserve official QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DPRO_R8_OFFICIAL_QA_${{ inputs.mode }}
+          path: /tmp/r8-official/
+          if-no-files-found: warn
+          retention-days: 30
