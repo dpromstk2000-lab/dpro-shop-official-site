@@ -1,7 +1,7 @@
 /* DPRO SHOP TOP HOME BUNDLE R2 / 2026-09-21 */
 
 window.DPRO_SITE_CONFIG = Object.freeze({
-  productCount: 55,
+  productCount: 58,
   identity: Object.freeze({ official: 'blue', product: 'red' }),
   urls: Object.freeze({
     lineConsult: 'https://lin.ee/YxJGXV6D',
@@ -118,17 +118,17 @@ window.DPRO_SITE_CONFIG = Object.freeze({
         <header class="dpro-proof-v1__head">
           <p class="dpro-proof-v1__eyebrow">COMPLETED PRODUCT PROOF / BEFORE CONSULTATION</p>
           <h2 id="${section.id}-title">相談する前に、<em>完成済みの実画面</em>を確認できます。</h2>
-          <p>DPRO SHOPはサービスの説明だけではありません。業種別に完成した55製品をPRODUCT SITEで公開し、対応製品では実際の画面や公開LIVE DEMOまで確認できます。</p>
+          <p>DPRO SHOPはサービスの説明だけではありません。業種別に登録した58製品をPRODUCT SITEで公開し、対応製品では実際の画面や公開LIVE DEMOまで確認できます。</p>
         </header>
         <div class="dpro-proof-v1__facts">
-          <article class="dpro-proof-v1__fact"><small>COMPLETED CATALOG</small><strong>55製品</strong><p>業種別の完成DPROシステムを一覧で確認。</p></article>
+          <article class="dpro-proof-v1__fact"><small>PRODUCT CATALOG</small><strong>58製品</strong><p>業種別の登録DPROシステムを一覧で確認。</p></article>
           <article class="dpro-proof-v1__fact"><small>REAL SCREENS</small><strong>実画面を公開</strong><p>PC・スマホ・iPadなど、製品ごとの画面を確認。</p></article>
           <article class="dpro-proof-v1__fact"><small>PUBLIC LIVE DEMO</small><strong>触って確認</strong><p>対応製品は公開LIVE DEMOから操作イメージを確認。</p></article>
-          <article class="dpro-proof-v1__fact"><small>CATALOG EXPANSION</small><strong>DPRO MEDICAL</strong><p>医療向けDPRO MEDICALも55製品カタログに含まれます。</p></article>
+          <article class="dpro-proof-v1__fact"><small>CATALOG EXPANSION</small><strong>DPRO MEDICAL</strong><p>医療向けDPRO MEDICALも58製品カタログに含まれます。</p></article>
         </div>
         <div class="dpro-proof-v1__actions">
-          <a class="is-official" href="${options.systemsHref || 'systems/'}">55システムの公式説明を見る</a>
-          <a class="is-product" href="${PRODUCT_SITE}" target="_blank" rel="noopener">PRODUCT SITEで実際に触る ↗</a>
+          <a class="is-official" href="${options.systemsHref || 'systems/'}">料金・導入ガイドを見る</a>
+          <a class="is-product" href="https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems.html?view=demo#browse" target="_blank" rel="noopener">無料操作体験を見る ↗</a>
           <a class="is-ghost" href="${options.medicalHref || 'systems/medical'}">DPRO MEDICALを見る</a>
         </div>
         <p class="dpro-proof-v1__note">OFFICIAL SITEは「理解・信頼・料金・相談」、PRODUCT SITEは「実画面・操作確認」のための証拠環境です。</p>
@@ -193,10 +193,10 @@ window.DPRO_SITE_CONFIG = Object.freeze({
     const bridge = document.querySelector('.v33-product-bridge');
     if (!bridge || bridge.querySelector('.dpro-proof-v1__inline')) return;
     const p = bridge.querySelector('p');
-    if (p) p.textContent = '料金と提供条件を確認したら、相談前にPRODUCT SITEで完成済み55製品の実画面・公開LIVE DEMOを確認できます。';
+    if (p) p.textContent = '料金と提供条件を確認したら、相談前にPRODUCT SITEで登録済み58製品の実画面・公開LIVE DEMOを確認できます。';
     const tags = document.createElement('div');
     tags.className = 'dpro-proof-v1__inline';
-    tags.innerHTML = '<span>55製品</span><span>実画面公開</span><span>公開LIVE DEMO</span><span>DPRO MEDICAL掲載</span>';
+    tags.innerHTML = '<span>58製品</span><span>実画面公開</span><span>公開LIVE DEMO</span><span>DPRO MEDICAL掲載</span>';
     const actions = bridge.querySelector('.v33-actions');
     (actions || bridge).insertAdjacentElement(actions ? 'beforebegin' : 'beforeend', tags);
   }
@@ -418,7 +418,7 @@ window.DPRO_SITE_CONFIG = Object.freeze({
       const section=document.createElement('section');
       section.className='dpro-reservation-entry';
       section.id='reservation-guide';
-      section.innerHTML=`<div class="or-shell dpro-reservation-entry__grid"><div class="dpro-reservation-entry__copy"><small>RESERVATION / WAITING / CUSTOMER / LINE / SUPPORT GUIDE</small><h2><span>必要な仕組みから、</span><em>DPROを選べる。</em></h2><p>日時予約、当日の順番受付、来店後の顧客管理、LINE予約、問い合わせ・相談対応。DPROなら、入口から履歴・次の対応・再来店まで、店舗の仕事に合わせてつなげられます。</p><div class="dpro-reservation-entry__chooser" aria-label="必要な仕組みを選ぶ"><a class="dpro-reservation-choice" href="reservation"><small>01 / RESERVATION SYSTEM</small><strong>日時を決めて予約したい</strong><span>美容室・サロン・スクール・訪問など。日時・担当者・メニュー・定員を事前に確保。</span><b>予約システムを見る →</b></a><a class="dpro-reservation-choice dpro-reservation-choice--waiting" href="waiting-system"><small>02 / WAITING &amp; RECEPTION</small><strong>当日の受付・待ち順を管理したい</strong><span>病院・動物病院・歯科・飲食店など。受付・待ち状況・呼び出し・到着までを管理。</span><b>順番待ち・受付を見る →</b></a><a class="dpro-reservation-choice dpro-reservation-choice--customer" href="customer-management"><small>03 / CUSTOMER MANAGEMENT</small><strong>顧客情報を次の来店につなげたい</strong><span>顧客台帳・カルテ・写真・来店履歴・次回予約・LINE再来店フォローまで。</span><b>店舗向け顧客管理を見る →</b></a><a class="dpro-reservation-choice dpro-reservation-choice--line" href="line-reservation"><small>04 / LINE RESERVATION</small><strong>LINEを予約の入口にしたい</strong><span>LINE公式から予約へ進み、店舗確認・顧客台帳・次回予約・再来店までつなぐ。</span><b>LINE予約を見る →</b></a><a class="dpro-reservation-choice dpro-reservation-choice--support" href="customer-support"><small>05 / CUSTOMER SUPPORT</small><strong>問い合わせ・相談対応を管理したい</strong><span>LINE・WEBから届く質問・相談・予約変更を、対応状況・履歴・顧客台帳へつなぐ。</span><b>店舗向け顧客対応を見る →</b></a></div><div class="dpro-reservation-entry__actions"><a class="dpro-reservation-entry__secondary" href="systems/">55システムから業種で探す</a></div></div><div class="dpro-reservation-entry__visual" aria-label="予約・受付・顧客管理・LINE予約・顧客対応をつなぐDPROのイメージ"><img src="reservation-industry-hair.webp" alt="美容室の予約と店舗管理をイメージした明るいビジュアル" width="1448" height="1086" loading="lazy"><span class="dpro-reservation-entry__caption"><small>RESERVATION / WAITING / CUSTOMER / LINE / SUPPORT FLOW</small><strong>入口を選んで、その先の業務まで。</strong><span>LINE・WEB → 予約 / 受付 / 問い合わせ → 顧客管理 → 履歴 → 再来店へ</span></span></div></div>`;
+      section.innerHTML=`<div class="or-shell dpro-reservation-entry__grid"><div class="dpro-reservation-entry__copy"><small>RESERVATION / WAITING / CUSTOMER / LINE / SUPPORT GUIDE</small><h2><span>必要な仕組みから、</span><em>DPROを選べる。</em></h2><p>日時予約、当日の順番受付、来店後の顧客管理、LINE予約、問い合わせ・相談対応。DPROなら、入口から履歴・次の対応・再来店まで、店舗の仕事に合わせてつなげられます。</p><div class="dpro-reservation-entry__chooser" aria-label="必要な仕組みを選ぶ"><a class="dpro-reservation-choice" href="reservation"><small>01 / RESERVATION SYSTEM</small><strong>日時を決めて予約したい</strong><span>美容室・サロン・スクール・訪問など。日時・担当者・メニュー・定員を事前に確保。</span><b>予約システムを見る →</b></a><a class="dpro-reservation-choice dpro-reservation-choice--waiting" href="waiting-system"><small>02 / WAITING &amp; RECEPTION</small><strong>当日の受付・待ち順を管理したい</strong><span>病院・動物病院・歯科・飲食店など。受付・待ち状況・呼び出し・到着までを管理。</span><b>順番待ち・受付を見る →</b></a><a class="dpro-reservation-choice dpro-reservation-choice--customer" href="customer-management"><small>03 / CUSTOMER MANAGEMENT</small><strong>顧客情報を次の来店につなげたい</strong><span>顧客台帳・カルテ・写真・来店履歴・次回予約・LINE再来店フォローまで。</span><b>店舗向け顧客管理を見る →</b></a><a class="dpro-reservation-choice dpro-reservation-choice--line" href="line-reservation"><small>04 / LINE RESERVATION</small><strong>LINEを予約の入口にしたい</strong><span>LINE公式から予約へ進み、店舗確認・顧客台帳・次回予約・再来店までつなぐ。</span><b>LINE予約を見る →</b></a><a class="dpro-reservation-choice dpro-reservation-choice--support" href="customer-support"><small>05 / CUSTOMER SUPPORT</small><strong>問い合わせ・相談対応を管理したい</strong><span>LINE・WEBから届く質問・相談・予約変更を、対応状況・履歴・顧客台帳へつなぐ。</span><b>店舗向け顧客対応を見る →</b></a></div><div class="dpro-reservation-entry__actions"><a class="dpro-reservation-entry__secondary" href="https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems.html#browse">製品一覧から業種で探す</a></div></div><div class="dpro-reservation-entry__visual" aria-label="予約・受付・顧客管理・LINE予約・顧客対応をつなぐDPROのイメージ"><img src="reservation-industry-hair.webp" alt="美容室の予約と店舗管理をイメージした明るいビジュアル" width="1448" height="1086" loading="lazy"><span class="dpro-reservation-entry__caption"><small>RESERVATION / WAITING / CUSTOMER / LINE / SUPPORT FLOW</small><strong>入口を選んで、その先の業務まで。</strong><span>LINE・WEB → 予約 / 受付 / 問い合わせ → 顧客管理 → 履歴 → 再来店へ</span></span></div></div>`;
       const anchor=document.querySelector('#systems-handoff') || document.querySelector('#services');
       if(anchor){ anchor.id==='systems-handoff' ? anchor.before(section) : anchor.after(section); }
     }
