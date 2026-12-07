@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3792ff"/><stop offset="1" stop-color="#174ea6"/></linearGradient></defs>
-  <rect width="64" height="64" rx="14" fill="url(#b)"/>
-  <rect x="4" y="4" width="56" height="56" rx="11" fill="none" stroke="#8dc5ff" stroke-opacity=".34"/>
-  <text x="32" y="42" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="800" fill="#fff">D</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-label="DPRO D mark"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff9e8"/><stop offset=".43" stop-color="#e5d2ad"/><stop offset=".69" stop-color="#fff3d5"/><stop offset="1" stop-color="#bda071"/></linearGradient><linearGradient id="green"><stop stop-color="#b5f29b"/><stop offset=".52" stop-color="#55c879"/><stop offset="1" stop-color="#07943f"/></linearGradient></defs><rect width="640" height="640" rx="124" fill="#174477"/><g transform="translate(19 31) scale(.94)"><path d="M177 74 L350 74 C481 74 580 141 568 260 C557 374 444 453 305 451 L156 443 L274 376 C370 383 447 333 469 273 C499 184 440 139 305 135 L267 280 Q200 305 136 358 L212 114 Z" fill="#f0dfb7"/><path d="M68 480 Q144 338 260 291 Q350 259 430 270 Q378 287 333 335 Q317 353 293 359 Q170 390 68 480 Z" fill="#67e28c"/></g></svg>

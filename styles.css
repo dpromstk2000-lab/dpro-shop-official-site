@@ -334,3 +334,25 @@ main h3{
     display:inline;
   }
 }
+
+
+/* DPRO BRAND IDENTITY R7 — scoped brand replacement; existing dimensions and links retained */
+html body .or-brand.or-brand > span:first-child,
+html body .v33-brand.v33-brand > .v33-brand__mark,
+html body .v33sys-brand.v33sys-brand > span:first-child,
+html body .brand.brand > .brand-mark,
+html body .p36-brand.p36-brand > .p36-brand__mark,
+html body .ps-brand.ps-brand > .ps-brand__mark{
+  background: #10382a url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgNjQwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkRQUk8gRCBtYXJrIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImdvbGQiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjZmZmOWU4Ii8+PHN0b3Agb2Zmc2V0PSIuNDMiIHN0b3AtY29sb3I9IiNlNWQyYWQiLz48c3RvcCBvZmZzZXQ9Ii42OSIgc3RvcC1jb2xvcj0iI2ZmZjNkNSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2JkYTA3MSIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJncmVlbiI+PHN0b3Agc3RvcC1jb2xvcj0iI2I1ZjI5YiIvPjxzdG9wIG9mZnNldD0iLjUyIiBzdG9wLWNvbG9yPSIjNTVjODc5Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDc5NDNmIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY0MCIgaGVpZ2h0PSI2NDAiIHJ4PSIxMjQiIGZpbGw9IiMxMDM4MmEiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxOSAzMSkgc2NhbGUoLjk0KSI+PHBhdGggZD0iTTE3NyA3NCBMMzUwIDc0IEM0ODEgNzQgNTgwIDE0MSA1NjggMjYwIEM1NTcgMzc0IDQ0NCA0NTMgMzA1IDQ1MSBMMTU2IDQ0MyBMMjc0IDM3NiBDMzcwIDM4MyA0NDcgMzMzIDQ2OSAyNzMgQzQ5OSAxODQgNDQwIDEzOSAzMDUgMTM1IEwyNjcgMjgwIFEyMDAgMzA1IDEzNiAzNTggTDIxMiAxMTQgWiIgZmlsbD0idXJsKCNnb2xkKSIvPjxwYXRoIGQ9Ik02OCA0ODAgUTE0NCAzMzggMjYwIDI5MSBRMzUwIDI1OSA0MzAgMjcwIFEzNzggMjg3IDMzMyAzMzUgUTMxNyAzNTMgMjkzIDM1OSBRMTcwIDM5MCA2OCA0ODAgWiIgZmlsbD0idXJsKCNncmVlbikiLz48L2c+PC9zdmc+") center / contain no-repeat !important;
+  color: transparent !important; font-size: 0 !important; text-shadow: none !important;
+  border-color: #45634e !important; box-shadow: 0 2px 10px rgba(0,0,0,.16) !important;
+  flex-shrink: 0 !important;
+}
+html body .or-footer .or-brand small,
+html body .v33-footer .v33-brand small,
+html body .v33sys-footer .v33sys-brand small {font-size:0!important;color:#e2cfaa!important;white-space:normal!important;}
+html body .or-footer .or-brand small::after,
+html body .v33-footer .v33-brand small::after,
+html body .v33sys-footer .v33sys-brand small::after {content:"DIGITAL BUSINESS SOLUTIONS"!important;font-size:8px!important;line-height:1.4;letter-spacing:.045em!important;color:inherit!important;display:block;}
+html body .dpro-open-r2:not(.dr-depart) .dr-logo>span:first-child {box-shadow: 1px 1px #baa477, 3px 3px #78633f, 5px 5px #46391f, 0 0 16px #ddc99c44 !important;}
+/* DPRO BRAND IDENTITY R7 END */
