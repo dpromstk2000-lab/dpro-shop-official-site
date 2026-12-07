@@ -121,6 +121,52 @@
 @media(max-width:960px){.dpro-showcase-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:580px){.official-refresh .dpro-showcase{margin:24px 0 18px}.dpro-showcase-grid{grid-template-columns:1fr;gap:10px}.dpro-showcase-card{padding:17px;gap:9px}.dpro-showcase-intro{align-items:flex-start!important}.dpro-showcase-intro .dpro-showcase-count{font-size:36px}.dpro-showcase-card h3{font-size:17px}.dpro-showcase-intro strong{font-size:15px}.dpro-showcase-intro p{font-size:12px}.dpro-showcase-count small{font-size:10px}}
 </style>
+<style id="dpro-connected-flow-r4">
+/* R4 — connected operation; scoped to this section only. */
+#connected-flow .v32-flow__stage{max-width:1100px;gap:16px}
+#connected-flow .v32-flow-card{grid-template-columns:64px minmax(0,.85fr) minmax(0,1.15fr);gap:24px;min-height:0;align-items:center;padding:12px 0;opacity:1;filter:none}
+#connected-flow .v32-flow__rail{left:31px}
+#connected-flow .v32-flow-card__copy{min-width:0}
+#connected-flow .v32-flow-card__copy small{color:#d1c29d;font-size:11px;font-weight:700;letter-spacing:.13em}
+#connected-flow .v32-flow-card__copy h3{font-size:clamp(21px,2.1vw,29px);line-height:1.36;letter-spacing:-.035em;margin:9px 0 10px;overflow-wrap:anywhere}
+#connected-flow .v32-flow-card__copy p{font-size:15px;color:#c2cec4;line-height:1.85}
+#connected-flow .dpro-flow-panel{min-width:0;min-height:0;padding:16px 18px;border:1px solid #3a5141;background:linear-gradient(140deg,#14251d,#0a140f);color:#f2f7f3;box-shadow:0 10px 30px #0003;border-radius:18px}
+#connected-flow .v32-flow-card.is-active .dpro-flow-panel{border-color:#91bd6a;box-shadow:0 0 24px #a8ff2a14,0 12px 30px #0003}
+#connected-flow .dpro-flow-panel::after{pointer-events:none}
+#connected-flow .dpro-flow-head{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #395044}
+#connected-flow .dpro-flow-head strong{font-size:15px;font-weight:800;line-height:1.4;color:#f2f7f3}
+#connected-flow .dpro-flow-label{font-size:10px;line-height:1.5;color:#c5d0c8;white-space:normal;font-weight:600}
+#connected-flow .dpro-flow-sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#connected-flow .dpro-flow-source{border:1px solid #3d6550;border-radius:10px;background:#1b3828;padding:10px 11px;display:grid;gap:4px;min-width:0}
+#connected-flow .dpro-flow-source.is-web{background:#172d3b;border-color:#405f75}
+#connected-flow .dpro-flow-source b{font-size:14px;color:#e5f9ed}
+#connected-flow .dpro-flow-source span{font-size:11px;color:#c6dbcc;line-height:1.5}
+#connected-flow .dpro-flow-merge{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;text-align:center;color:#c8eaa5;font-size:12px;font-weight:700;line-height:1.6;flex-wrap:wrap}
+#connected-flow .dpro-flow-merge b{background:#263d24;border:1px solid #627f45;border-radius:7px;padding:5px 12px;color:#e4f7c9;font-size:12px}
+#connected-flow .dpro-flow-list{display:grid;gap:6px}
+#connected-flow .dpro-flow-row{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:8px;background:#1a2b22;border:1px solid #314a3b;border-radius:8px;padding:8px 10px;min-width:0;font-size:12px}
+#connected-flow .dpro-flow-row time{font-size:12px;font-variant-numeric:tabular-nums;color:#c2d5c8;font-weight:700}
+#connected-flow .dpro-flow-row b{font-size:12px;color:#f2f7f3;overflow-wrap:anywhere;min-width:0}
+#connected-flow .dpro-flow-tag{border:1px solid #517960;color:#a9e9c2;background:#204333;border-radius:5px;padding:3px 7px;font-size:10px;font-weight:700;line-height:1.5;white-space:nowrap}
+#connected-flow .dpro-flow-tag.is-blue{background:#213e52;border-color:#4c738d;color:#c4e8ff}
+#connected-flow .dpro-flow-tag.is-gold{background:#443a25;border-color:#7c6a40;color:#f3ddb1}
+#connected-flow .dpro-flow-summary{font-size:11px;line-height:1.6;margin:10px 0 0;color:#bfd0c3}
+#connected-flow .dpro-flow-devices{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+#connected-flow .dpro-flow-devices span{font-size:11px;border:1px solid #3f5b49;border-radius:6px;background:#1c3225;padding:4px 8px;color:#e4f1e7;font-weight:700}
+#connected-flow .dpro-flow-devices small{color:#b7c8bb;font-size:11px}
+#connected-flow .dpro-flow-row.is-staff{grid-template-columns:46px minmax(0,1fr) auto}
+#connected-flow .dpro-flow-row.is-staff b small{display:block;font-weight:400;font-size:10px;color:#b7cbbd;margin-top:2px}
+#connected-flow .dpro-flow-message{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:start;gap:10px;background:#1b3225;border:1px solid #3e6249;border-radius:10px;padding:11px}
+#connected-flow .dpro-flow-line-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;color:#fff;background:#087d48;font-size:10px;font-weight:800}
+#connected-flow .dpro-flow-bubble{background:#e7f5ec;color:#153729;border-radius:3px 10px 10px 10px;padding:10px 12px;font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+#connected-flow .dpro-flow-bubble strong{display:block;color:#155239;font-size:13px;margin-bottom:4px}
+#connected-flow .dpro-flow-follow-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+#connected-flow .dpro-flow-follow-tags span{font-size:11px;line-height:1.5;border:1px solid #41604a;border-radius:6px;padding:5px 8px;color:#d6e8dc;background:#1a3022}
+#connected-flow .dpro-flow-disclaimer{max-width:900px;margin:15px auto 0;text-align:center;font-size:12px;line-height:1.8;color:#b4c4b8}
+@media(max-width:850px){#connected-flow .v32-flow-card{grid-template-columns:44px minmax(0,1fr);gap:10px 12px;padding:12px 0 22px}#connected-flow .v32-flow__rail{left:21px}#connected-flow .v32-flow-card__num{width:38px;height:38px}#connected-flow .dpro-flow-panel{grid-column:2;margin-top:0;padding:13px}#connected-flow .v32-flow-card__copy h3{font-size:23px}#connected-flow .v32-flow-card__copy p{font-size:14px}}
+@media(max-width:420px){#connected-flow .v32-flow-card{grid-template-columns:30px minmax(0,1fr);gap:8px}#connected-flow .v32-flow__rail{left:14px}#connected-flow .v32-flow-card__num{width:28px;height:28px}#connected-flow .dpro-flow-panel{padding:10px}#connected-flow .dpro-flow-head strong{font-size:14px}#connected-flow .dpro-flow-row{grid-template-columns:35px minmax(0,1fr) auto;gap:5px;padding:7px 5px}#connected-flow .dpro-flow-row.is-staff{grid-template-columns:35px minmax(0,1fr) auto}#connected-flow .dpro-flow-row time,#connected-flow .dpro-flow-row b{font-size:11px}#connected-flow .dpro-flow-tag{font-size:9px;padding:3px 4px}#connected-flow .dpro-flow-source{padding:8px}#connected-flow .dpro-flow-source b{font-size:12px}#connected-flow .dpro-flow-message{grid-template-columns:29px minmax(0,1fr);gap:7px;padding:8px}#connected-flow .dpro-flow-line-mark{width:29px;height:29px}#connected-flow .dpro-flow-bubble{padding:8px}}
+@media(prefers-reduced-motion:reduce){#connected-flow .dpro-flow-panel::after{animation:none!important}#connected-flow .v32-flow-card{transform:none!important}}
+</style>
 </head>
 <body class="official-refresh official-v32 official-v321">
 <a class="skip-link" href="#main">本文へ移動</a>
@@ -201,11 +247,12 @@
  <section class="v32-flow" id="connected-flow" aria-labelledby="connected-flow-title">
  <div class="or-shell"><header class="or-section__head or-section__head--light or-reveal v32-flow__intro"><p class="or-eyebrow">CONNECTED OPERATION</p><h2 id="connected-flow-title">LINEでもWEBでも。<br>予約から再来店まで一本に。</h2><p>お客様はLINEでもホームページでも予約できます。入口が違ってもDPROへ集約し、店舗確認から再来店フォローまで同じ運用へつなぎます。</p></header>
  <div class="v32-flow__stage" data-v32-flow-stage><i class="v32-flow__rail" aria-hidden="true"></i>
- <article class="v32-flow-card is-active or-reveal" data-v32-flow-card><div class="v32-flow-card__num">1</div><div class="v32-flow-card__copy"><small>DUAL ENTRY</small><h3><em>LINE / WEB</em>どちらからでも予約</h3><p>LINE予約もホームページのWEB予約も、受付情報は同じDPROへ。お客様は使いやすい入口を選べます。</p></div><div class="v32-flow-ui v321-ui-dual"><div class="is-line"><small>LINE</small><strong>LINEで予約</strong><b>予約する</b></div><i>→ DPRO ←</i><div class="is-web"><small>WEB</small><strong>ホームページで予約</strong><b>WEB予約</b></div></div></article>
- <article class="v32-flow-card or-reveal" data-v32-flow-card><div class="v32-flow-card__num">2</div><div class="v32-flow-card__copy"><small>OPERATION CORE</small><h3><em>DPRO</em>で受付情報をまとめて管理</h3><p>LINE・WEB双方から入った予約・顧客情報を一元管理。入口が違っても、店舗では同じ予約一覧として扱えます。</p></div><div class="v32-flow-ui v32-ui-dash"><strong>28<small>予約</small></strong><strong>12<small>新規</small></strong><strong>¥258k<small>売上</small></strong><i></i></div></article>
- <article class="v32-flow-card or-reveal" data-v32-flow-card><div class="v32-flow-card__num">3</div><div class="v32-flow-card__copy"><small>店舗運用</small><h3>店舗PC / iPadで確認</h3><p>予約状況・顧客情報・対応状況をスタッフが同じ画面で確認。情報の分散を減らします。</p></div><div class="v32-flow-ui v32-ui-store"><span>10:00 <b>山田 花子 / 受付済</b></span><span>11:30 <b>佐藤 太郎 / 来店確認</b></span><span>13:00 <b>田中 美咲 / 予約</b></span></div></article>
- <article class="v32-flow-card or-reveal" data-v32-flow-card><div class="v32-flow-card__num">4</div><div class="v32-flow-card__copy"><small>FOLLOW UP</small><h3><em>LINE</em>通知・再来店フォロー</h3><p>来店後のお礼、リマインド、クーポン配信までつなぎ、次回来店を自然に後押しします。</p></div><div class="v32-flow-ui v32-ui-follow"><small>THANK YOU / NEXT VISIT</small><strong>10%OFF</strong><b>クーポンを使う</b></div></article>
+ <article class="v32-flow-card is-active or-reveal" data-v32-flow-card><div class="v32-flow-card__num">1</div><div class="v32-flow-card__copy"><small>01 / DUAL ENTRY</small><h3><em>LINEでもWEBでも。</em><br>予約しやすい入口から。</h3><p>お客様は普段使うLINEやホームページから予約。使いやすい入口を選べます。</p></div><div class="v32-flow-ui dpro-flow-panel"><div class="dpro-flow-head"><strong>お客様の予約窓口</strong><span class="dpro-flow-label">画面イメージ</span></div><div class="dpro-flow-sources"><div class="dpro-flow-source"><b>LINE予約</b><span>友だち登録・メニューから</span></div><div class="dpro-flow-source is-web"><b>WEB予約</b><span>ホームページから</span></div></div><div class="dpro-flow-merge"><span>2つの入口</span><span aria-hidden="true">→</span><b>DPRO 予約管理</b></div></div></article>
+ <article class="v32-flow-card or-reveal" data-v32-flow-card><div class="v32-flow-card__num">2</div><div class="v32-flow-card__copy"><small>02 / ONE RESERVATION LIST</small><h3>受付情報を、<br><em>ひとつに。</em></h3><p>LINE・WEBの予約を同じ一覧で管理。入口ごとに確認する手間を減らします。</p></div><div class="v32-flow-ui dpro-flow-panel"><div class="dpro-flow-head"><strong>DPRO｜予約一覧</strong><span class="dpro-flow-label">画面イメージ</span></div><div class="dpro-flow-list"><div class="dpro-flow-row"><time>10:00</time><b>ご予約 A</b><span class="dpro-flow-tag ">LINE予約</span></div><div class="dpro-flow-row"><time>11:30</time><b>ご予約 B</b><span class="dpro-flow-tag is-blue">WEB予約</span></div><div class="dpro-flow-row"><time>13:00</time><b>ご予約 C</b><span class="dpro-flow-tag ">LINE予約</span></div></div><p class="dpro-flow-summary">予約経路が違っても、同じ予約一覧で確認。</p></div></article>
+ <article class="v32-flow-card or-reveal" data-v32-flow-card><div class="v32-flow-card__num">3</div><div class="v32-flow-card__copy"><small>03 / TEAM SHARING</small><h3>スタッフみんなが、<br><em>同じ情報を確認。</em></h3><p>店舗PC・iPadなどで予約、担当、受付状況を共有。確認や引き継ぎをスムーズに。</p></div><div class="v32-flow-ui dpro-flow-panel"><div class="dpro-flow-head"><strong>店舗管理｜本日の対応状況</strong><span class="dpro-flow-label">画面イメージ</span></div><div class="dpro-flow-devices"><span>管理PC</span><span>受付iPad</span><small>同じ予約情報を確認</small></div><div class="dpro-flow-list"><div class="dpro-flow-row is-staff"><time>10:00</time><b>ご予約 A<small>担当：スタッフ A</small></b><span class="dpro-flow-tag ">受付済</span></div><div class="dpro-flow-row is-staff"><time>11:30</time><b>ご予約 B<small>担当：スタッフ B</small></b><span class="dpro-flow-tag is-blue">来店予定</span></div><div class="dpro-flow-row is-staff"><time>13:00</time><b>ご予約 C<small>担当：スタッフ A</small></b><span class="dpro-flow-tag is-gold">確認待ち</span></div></div></div></article>
+ <article class="v32-flow-card or-reveal" data-v32-flow-card><div class="v32-flow-card__num">4</div><div class="v32-flow-card__copy"><small>04 / FOLLOW UP</small><h3>来店後も、<br><em>次の来店につなげる。</em></h3><p>来店のお礼やリマインド、クーポン案内など、LINEを活用した再来店フォローへ。</p></div><div class="v32-flow-ui dpro-flow-panel"><div class="dpro-flow-head"><strong>LINE｜フォローのイメージ</strong><span class="dpro-flow-label">画面イメージ</span></div><div class="dpro-flow-message"><span class="dpro-flow-line-mark" aria-hidden="true">LINE</span><div class="dpro-flow-bubble"><strong>ご来店ありがとうございました。</strong>またのご来店をお待ちしております。次回のご予約もLINEからご利用ください。</div></div><div class="dpro-flow-follow-tags"><span>来店のお礼</span><span>リマインド</span><span>クーポン案内</span></div></div></article>
  </div>
+ <p class="dpro-flow-disclaimer">※上記は連携の説明用イメージ（架空データ）です。対応する機能・画面・LINE配信方法は製品や契約内容により異なります。</p>
  <div class="v32-flow-status or-reveal"><small>NOW CONNECTING</small><strong data-v32-flow-status>1. LINEでもWEBでも、お客様が使いやすい入口から予約</strong><a class="or-button or-button--line" data-line-consult href="https://lin.ee/YxJGXV6D" rel="noopener" target="_blank">あなたの業種で連携を確認する</a></div>
  </div>
  </section>
