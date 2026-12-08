@@ -219,6 +219,16 @@ body.photo-studio-product-page #demo .r10e-web-support a{color:#dcefe6;text-deco
 @media(max-width:850px){.photo-studio-product-page .r10f-grid{grid-template-columns:1fr;gap:12px}.photo-studio-product-page .r10f-card{gap:10px}.photo-studio-product-page .r10f-visual .r10-timeline{grid-template-columns:repeat(2,minmax(0,1fr))}.photo-studio-product-page .r10f-visual .r10-timeline li{display:block}}
 @media(max-width:420px){.photo-studio-product-page .r10f-visual .r10-timeline{grid-template-columns:1fr}.photo-studio-product-page .r10f-visual .r10-timeline li{display:grid}}
 </style>
+<style id="r10-direct-nav-fix-20261208">
+body.photo-studio-product-page .product-local-nav{top:var(--r10-measured-header,80px)!important;z-index:700;min-height:0!important;max-height:none!important;overflow:visible!important}
+body.photo-studio-product-page .product-local-nav-inner{display:flex;flex-wrap:nowrap;align-items:center;box-sizing:border-box;min-height:52px;max-height:none!important;height:auto!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;-ms-overflow-style:none;overscroll-behavior-inline:contain;padding-top:0!important;padding-bottom:0!important}
+body.photo-studio-product-page .product-local-nav-inner::-webkit-scrollbar{display:none!important;width:0;height:0}
+body.photo-studio-product-page .product-local-nav-inner a{flex:0 0 auto;min-height:52px;display:flex;align-items:center;position:relative;white-space:nowrap;padding-top:8px;padding-bottom:8px;box-sizing:border-box}
+body.photo-studio-product-page .product-local-nav-inner a.is-active:after{bottom:0!important}
+body.photo-studio-product-page main [id]{scroll-margin-top:var(--r10-measured-offset,155px)!important}
+body.photo-studio-product-page .product-local-nav-inner a:focus-visible{outline:2px solid #28503e;outline-offset:-3px}
+@media(max-width:640px){body.photo-studio-product-page .product-local-nav-inner{width:100%;max-width:100%;min-height:44px;padding-inline:10px}body.photo-studio-product-page .product-local-nav-inner a{min-height:44px}}
+</style>
 </head>
 <body class="system-product-page official-product-page photo-studio-product-page">
 <div class="sys-progress" aria-hidden="true"></div>
@@ -247,7 +257,7 @@ body.photo-studio-product-page #demo .r10e-web-support a{color:#dcefe6;text-deco
 <div class="product-hero-actions">
 <a class="button button-line" href="#three-strengths"><span class="line-badge">PH</span><span>このシステムでできること</span><b>↓</b></a>
 <a class="button button-ghost" href="https://dpromstk2000-lab.github.io/dpro-photo-studio-line/owner-demo.html?view=customer" target="_blank" rel="noopener" data-demo-link="photo-top">お客様の予約DEMO</a>
-<a class="button button-ghost" href="#owner-demo">オーナー管理DEMOへ ↓</a>
+<a class="button button-ghost" href="https://dpromstk2000-lab.github.io/dpro-photo-studio-line/owner-demo.html?view=home" target="_blank" rel="noopener noreferrer">オーナー管理DEMOを開く ↗</a>
 </div>
 <div class="product-proof-tags"><span>LINE・WEB予約</span><span>家族・成長記録</span><span>誕生日・七五三検索</span><span>撮影カルテ</span><span>写真選び・納品</span><span>再来店支援</span></div>
 </div>
@@ -428,6 +438,9 @@ body.photo-studio-product-page #demo .r10e-web-support a{color:#dcefe6;text-deco
  const revealReference=()=>{const id=location.hash.slice(1); const section=document.getElementById(id); if(section?.classList.contains('r10c-reference-section')){const d=section.querySelector('details');if(d)d.open=true;}};
  window.addEventListener('hashchange',revealReference);revealReference();
 })();
+</script>
+<script id="r10-measure-nav-20261208">
+(()=>{const header=document.querySelector('.site-header'),nav=document.querySelector('.product-local-nav');if(!header||!nav)return;const root=document.body;const measure=()=>{const pos=getComputedStyle(header).position;const h=(pos==='fixed'||pos==='sticky')?Math.ceil(header.getBoundingClientRect().height+Math.max(0,parseFloat(getComputedStyle(header).top)||0)):0;root.style.setProperty('--r10-measured-header',h+'px');root.style.setProperty('--r10-measured-offset',(h+Math.ceil(nav.getBoundingClientRect().height)+12)+'px')};measure();if('ResizeObserver'in window){const ro=new ResizeObserver(measure);ro.observe(header);ro.observe(nav)}window.addEventListener('resize',measure,{passive:true});window.addEventListener('load',measure,{once:true});document.fonts?.ready.then(measure);})();
 </script>
 </body>
 </html>
