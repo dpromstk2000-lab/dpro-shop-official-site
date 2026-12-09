@@ -199,3 +199,6 @@ function injectBakeryTutorial() {
   }
   injectBakeryTutorial();
 })();
+
+/* DPRO R10C header-only common component */
+(()=>{const current=document.currentScript;if(!current||!current.src||document.querySelector('script[data-dpro-r10c-loader]'))return;const s=document.createElement('script');s.dataset.dproR10cLoader='1';s.src=new URL('../dpro-r10c-header.js?v=20261209-r10c2',current.src).href;document.head.appendChild(s);})();
