@@ -46,7 +46,7 @@ jobs:
           results=[];errors=[];blocked=[];writes=[]
           def check(name,fn):
            try:fn();results.append(dict(name=name,status='PASS'))
-           except Exception as e:results.append(dict(name=name,status='FAIL',error=str(e)));print('FAIL',name,str(e)[:300],flush=True)
+           except Exception as e:results.append(dict(name=name,status='FAIL',error=repr(e)));print('FAIL',name,repr(e)[:500],flush=True)
            finally:(out/'QA_RESULT.json').write_text(json.dumps(dict(results=results,errors=errors,blocked=blocked,writes=writes),ensure_ascii=False,indent=2))
           roles={'seller_admin':'admin','seller_sales':'sales','seller_shipper':'ship','buyer_a':'buyer-order','buyer_b':'buyer-history'}
           app_roles=['seller_admin','seller_sales','seller_shipper','buyer']
@@ -95,9 +95,14 @@ jobs:
            def print_case(mode,role):
             c=context();p=c.new_page()
             try:
-             p.goto(base+f'/r13c-support.html?view=print&mode={mode}&role={role}');p.locator('.doc-paper').wait_for();p.evaluate('window.__printCalls=0;window.print=()=>window.__printCalls++')
+             p.goto(base+f'/r13c-support.html?view=print&mode={mode}&role={role}');p.locator('.doc-paper').wait_for()
+             # Playwright auto-invokes an evaluated function result. Explicitly return a scalar, not the print stub.
+             initial_calls=p.evaluate('() => { window.__printCalls=0; window.print=()=>{window.__printCalls++;}; return window.__printCalls; }')
+             assert initial_calls==0 and p.evaluate('window.__printCalls')==0, 'print stub must start at zero'
              for detail in [False,True]:
-              p.get_by_role('button',name='詳細操作マニュアル（全業務）' if detail else 'かんたん操作マニュアル（A4・1枚）').click();p.get_by_role('button',name='印刷・PDF保存').click();assert p.evaluate('window.__printCalls')==(2 if detail else 1)
+              p.get_by_role('button',name='詳細操作マニュアル（全業務）' if detail else 'かんたん操作マニュアル（A4・1枚）').click();p.get_by_role('button',name='印刷・PDF保存').click()
+              actual=p.evaluate('window.__printCalls');expected=2 if detail else 1
+              assert actual==expected, f'print call count: actual={actual}, expected={expected}, mode={mode}, role={role}, detail={detail}'
               pdf_path=out/f'{mode}-{role}-{"detail" if detail else "simple"}.pdf'
               p.pdf(path=str(pdf_path),prefer_css_page_size=True,print_background=True)
               pdf=PdfReader(pdf_path)
