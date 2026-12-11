@@ -1,3 +1,4 @@
+import "./r13c-support.js?v=R13C-20261211";
 import { ORDER_API_BASE, ORDER_QA_WRITE_TEST_MODE, ORDER_PRODUCTION_LIVE } from "./config.js";
 
 // Auth tokens intentionally live only in this page's JavaScript memory.
@@ -51,6 +52,7 @@ function notice(msg, error = false) {
   toastTimer = setTimeout(() => { node.hidden = true; }, 4200);
 }
 function showLogin() {
+  window.OrderSupport?.detach();
   state.authEpoch++;
   // A logout must never leave the new login screen locked behind old traffic.
   state.busyTicket++; state.busy = false;
@@ -729,6 +731,7 @@ function render() {
   nav.querySelectorAll("button[data-standard]").forEach(b=>b.hidden=state.scope?.role!=="seller_admin");
   nav.querySelectorAll("button[data-page]").forEach(b => b.classList.toggle("active", b.dataset.page === state.page));
   main.innerHTML = `${READ_ONLY_QA ? `<div class="qa-ribbon" role="status">${h(noticeMode())} — 書き込み停止中</div>` : IS_R58N_QA ? `<div class="qa-ribbon" role="status">${h(noticeMode())} — 架空データのみ</div>` : ""}${pages[state.page]()}`;
+  window.OrderSupport?.attach({nav,role:state.scope.role,demo:false});
 }
 async function busyAction(doWork) {
   if (state.busy) return;

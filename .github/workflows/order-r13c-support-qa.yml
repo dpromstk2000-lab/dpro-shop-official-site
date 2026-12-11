@@ -1,0 +1,136 @@
+name: ORDER R13C isolated operation support QA
+on:
+  workflow_dispatch:
+  push:
+    branches: ['order-r13c-qa']
+    paths: ['order/**', '.github/workflows/order-r13c-support-qa.yml']
+  pull_request:
+    branches: [main]
+    paths: ['order/**', '.github/workflows/order-r13c-support-qa.yml']
+permissions:
+  contents: read
+jobs:
+  order-r13c-isolated:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and browser setup
+        run: |
+          node --check order/demo.js
+          node --check order/r13c-support.js
+          node --input-type=module --check < order/app.js
+          python -m pip install playwright==1.55.0 pypdf==6.1.0
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Four widths and role-specific guide, tutorial, print PDF
+        env:
+          ORDER_ROOT: ${{ github.workspace }}/order
+          QA_OUT: ${{ runner.temp }}/order-r13c-evidence
+          CHROMIUM_PATH: ''
+        run: |
+          cat > "$RUNNER_TEMP/order_qa.py" <<'PY'
+          import json, pathlib, os, threading, http.server, functools, hashlib
+          from pypdf import PdfReader
+          from playwright.sync_api import sync_playwright
+          root=pathlib.Path(os.environ.get('ORDER_ROOT','/tmp/orderqa')); out=pathlib.Path(os.environ.get('QA_OUT','/tmp/order-test/evidence'));out.mkdir(parents=True,exist_ok=True)
+          class Quiet(http.server.SimpleHTTPRequestHandler):
+           def log_message(self,*a):pass
+          server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=str(root)));threading.Thread(target=server.serve_forever,daemon=True).start();base=f'http://127.0.0.1:{server.server_port}'
+          results=[];errors=[];blocked=[];writes=[]
+          def check(name,fn):
+           try:fn();results.append(dict(name=name,status='PASS'))
+           except Exception as e:results.append(dict(name=name,status='FAIL',error=repr(e)));print('FAIL',name,repr(e)[:500],flush=True)
+           finally:(out/'QA_RESULT.json').write_text(json.dumps(dict(results=results,errors=errors,blocked=blocked,writes=writes),ensure_ascii=False,indent=2))
+          roles={'seller_admin':'admin','seller_sales':'sales','seller_shipper':'ship','buyer_a':'buyer-order','buyer_b':'buyer-history'}
+          app_roles=['seller_admin','seller_sales','seller_shipper','buyer']
+          with sync_playwright() as pw:
+           executable=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium');browser=pw.chromium.launch(executable_path=executable if os.path.exists(executable) else None,args=['--no-sandbox'])
+           def context(w=1440):
+            c=browser.new_context(viewport={'width':w,'height':900 if w>768 else 720},has_touch=w<=768);c.set_default_timeout(4000)
+            def guard(route):
+             req=route.request
+             if req.method not in ['GET','HEAD']:writes.append(req.method+' '+req.url);route.abort()
+             elif not req.url.startswith(base+'/'):blocked.append(req.url);route.abort()
+             else:route.continue_()
+            c.route('**/*',guard);c.on('page',lambda p:p.on('pageerror',lambda e:errors.append(str(e))));return c
+           def demo_case(w,role,route):
+            c=context(w);p=c.new_page()
+            try:
+             p.goto(base+'/demo.html?r9='+route);p.locator('[name=code]').fill('1234');p.locator('#loginForm button').click();p.locator('#order-support-entry').wait_for();assert p.locator('#roleSelect').input_value()==role
+             assert p.locator('#order-support-entry').count()==1;assert p.locator('#menu button:last-child').get_attribute('id')=='order-support-entry';assert p.locator('.order-support-cards').count()==0
+             initial=p.locator('#main h1').inner_text();p.locator('#order-support-entry').click();assert p.locator('.order-support-cards button').count()==3
+             cols=p.locator('.order-support-cards').evaluate('(e)=>getComputedStyle(e).gridTemplateColumns.split(" ").length');assert cols==(3 if w>768 else 1),cols
+             if role=='seller_admin':p.screenshot(path=str(out/f'popup-{w}.png'))
+             p.keyboard.press('Escape');assert p.locator('.order-support-modal').count()==0;assert p.locator('#main h1').inner_text()==initial
+             p.locator('#order-support-entry').click()
+             with p.expect_popup() as ev:p.locator('.order-support-cards .blue').click()
+             g=ev.value;g.locator('.doc-panel').wait_for();assert 'role='+role in g.url;assert g.locator('.doc-roles button[aria-pressed=true]').count()==1
+             n=g.locator('.doc-menu button').count()
+             for i in range(n):
+              if w>768:g.locator('.doc-menu button').nth(i).click()
+              else:g.locator('.doc-select').select_option(str(i))
+              assert g.locator('.doc-panel section li').count()==2
+             g.close();p.locator('#order-support-entry').click()
+             with p.expect_popup() as ev:p.locator('.order-support-cards .yellow').click()
+             m=ev.value;m.locator('.doc-paper').wait_for();assert 'role='+role in m.url;m.close()
+             p.locator('#order-support-entry').click();p.locator('.order-support-cards .green').click();p.locator('.order-tutorial').wait_for();count=p.locator('#menu button[data-page]').count()
+             for i in range(count):
+              r=p.locator('.order-tutorial-target').bounding_box();s=p.locator('.order-tutorial').bounding_box();v=p.viewport_size
+              assert s['x']>=0 and s['y']>=0 and s['x']+s['width']<=v['width']+1 and s['y']+s['height']<=v['height']+1,(r,s,v)
+              assert min(r['x']+r['width'],s['x']+s['width'])<=max(r['x'],s['x']) or min(r['y']+r['height'],s['y']+s['height'])<=max(r['y'],s['y']),(r,s)
+              if role=='seller_admin' and i==0:p.screenshot(path=str(out/f'tutorial-{w}.png'))
+              p.locator('.order-tutorial-controls button').nth(1).click()
+             assert p.locator('.order-tutorial').count()==0;assert p.locator('#main h1').inner_text()==initial
+            finally:c.close()
+           widths=[int(x) for x in os.environ.get('WIDTHS','1440,768,390,320').split(',')]
+           for w in widths:
+            for role,route in roles.items():check(f'DEMO {w} {role}: single entry/popup/guide/print/steps/restore',lambda w=w,role=role,route=route:demo_case(w,role,route))
+           def print_case(mode,role):
+            c=context();p=c.new_page()
+            try:
+             p.goto(base+f'/r13c-support.html?view=print&mode={mode}&role={role}');p.locator('.doc-paper').wait_for()
+             # Playwright auto-invokes an evaluated function result. Explicitly return a scalar, not the print stub.
+             initial_calls=p.evaluate('() => { window.__printCalls=0; window.print=()=>{window.__printCalls++;}; return window.__printCalls; }')
+             assert initial_calls==0 and p.evaluate('window.__printCalls')==0, 'print stub must start at zero'
+             for detail in [False,True]:
+              p.get_by_role('button',name='詳細操作マニュアル（全業務）' if detail else 'かんたん操作マニュアル（A4・1枚）').click();p.get_by_role('button',name='印刷・PDF保存').click()
+              actual=p.evaluate('window.__printCalls');expected=2 if detail else 1
+              assert actual==expected, f'print call count: actual={actual}, expected={expected}, mode={mode}, role={role}, detail={detail}'
+              pdf_path=out/f'{mode}-{role}-{"detail" if detail else "simple"}.pdf'
+              p.pdf(path=str(pdf_path),prefer_css_page_size=True,print_background=True)
+              pdf=PdfReader(pdf_path)
+              assert detail or len(pdf.pages)==1, f'simple PDF has {len(pdf.pages)} pages'
+              for page in pdf.pages:
+               assert abs(float(page.mediabox.width)-595.3)<3 and abs(float(page.mediabox.height)-841.9)<3, 'not A4'
+              assert all((page.extract_text() or '').strip() for page in pdf.pages), 'blank page'
+              if detail:
+               # All DOM headings must be present in extracted PDF text (ignore wrapping whitespace).
+               norm=lambda text: ''.join(text.split())
+               text=norm(''.join(page.extract_text() or '' for page in pdf.pages))
+               for heading in p.locator('.doc-paper section h3').all_inner_texts():
+                assert norm(heading) in text, 'missing heading: '+heading
+            finally:c.close()
+           if os.environ.get('SKIP_PRINT')!='1':
+            for mode,rs in [('demo',roles),('app',app_roles)]:
+             for role in rs:check(f'print button and PDF {mode} {role}',lambda mode=mode,role=role:print_case(mode,role))
+           browser.close()
+          check('no external network / writes / JS errors (all scenario checks must also pass)',lambda: (_ for _ in ()).throw(AssertionError((blocked,writes,errors))) if blocked or writes or errors else None)
+          (out/'SOURCE_SHA.json').write_text(json.dumps({'github_sha':os.environ.get('GITHUB_SHA'),'files':{n:hashlib.sha256((root/n).read_bytes()).hexdigest() for n in ['demo.html','demo.js','index.html','app.js','r13c-support.html','r13c-support.js','config.js']}},indent=2))
+          print('RESULT',sum(r['status']=='PASS' for r in results),'/',len(results),flush=True)
+          assert all(r['status']=='PASS' for r in results)
+          PY
+          python "$RUNNER_TEMP/order_qa.py"
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: order-r13c-isolated-evidence
+          path: ${{ runner.temp }}/order-r13c-evidence
+          if-no-files-found: warn

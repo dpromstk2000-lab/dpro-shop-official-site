@@ -52,7 +52,7 @@ const menuEntries=[['dashboard','今日の状況'],['guide','導入・顧客へ�
 function render(){
   $('#menu').hidden=!entered;
   $('#breadcrumb').textContent=entered?'DPRO ORDER｜公開体験DEMO':'公開DEMO';
-  if(!entered){$('#topcontrols').innerHTML='';$('#main').innerHTML=loginHTML();return;}
+  if(!entered){window.OrderSupport?.detach();$('#topcontrols').innerHTML='';$('#main').innerHTML=loginHTML();return;}
   $('#topcontrols').innerHTML=`<label class="muted" for="roleSelect">画面切替</label><select class="roleSelect" id="roleSelect">${Object.entries(roles).map(([k,r])=>`<option value="${k}" ${roleKey===k?'selected':''}>${esc(r.name)}</option>`).join('')}</select><button class="btn small alt" data-action="reset">最初から</button><button class="btn small alt" data-action="logout">終了</button>`;
   const allowed=entry=>!((entry==='new'&&!isBuyer())||(entry==='shipping'&&!canShip())||(['guide','settings','customers','company','line','staff'].includes(entry)&&!isAdmin()));
   if(!allowed(page))page='dashboard';
@@ -60,6 +60,11 @@ function render(){
   const intro=`<div class="ribbon"><strong>架空データを使った公開DEMO</strong>　｜　現在の画面：${esc(current().name)}<br>発注・承認・出荷は画面内だけで反映されます。実際の注文、外部通知、保存は一切行いません。</div>`;
   const pages={dashboard:dashboardHTML,guide:guideHTML,orders:ordersHTML,catalog:catalogHTML,new:newHTML,shipping:shippingHTML,settings:settingsHTML,customers:customersHTML,company:companyHTML,line:lineHTML,staff:staffHTML};
   $('#main').innerHTML=intro+`<div id="feedback" role="status" aria-live="polite" class="${flash.startsWith('⚠')?'issue':'ok'}">${esc(flash)}</div>`+pages[page]()+`<p class="foot">DPRO ORDER 公開DEMO｜架空データ・本番システム非接続・ブラウザ再読込で初期化</p>`;
+  window.OrderSupport?.attach({nav:$('#menu'),role:roleKey,demo:true,steps:menuEntries.filter(([k])=>allowed(k)).map(([key,label])=>({key,label})),navigate:move,snapshot:()=>{
+    const old={page,focusedOrder,flash,customerQuery,selectedBuyer,selectedLineBuyer};
+    const nodes=[...$('#main').childNodes];const menuScroll=$('#menu').scrollLeft;
+    return ()=>{({page,focusedOrder,flash,customerQuery,selectedBuyer,selectedLineBuyer}=old);render();$('#main').replaceChildren(...nodes);$('#menu').scrollLeft=menuScroll;};
+  }});
 }
 function dashboardHTML(){const o=visibleOrders();let pending=o.filter(x=>x.status==='submitted').length,shipping=o.filter(x=>['confirmed','partially_shipped'].includes(x.status)).length,done=o.filter(x=>x.status==='shipped').length;return `<div class="between"><div><p class="eyebrow">TODAY</p><h1>今日の状況</h1><p class="lead">${esc(current().name)} の体験画面です。</p></div><div class="row">${isBuyer()?'<button class="btn" data-page="new">＋ 新規発注</button>':''}${canShip()?'<button class="btn alt" data-page="shipping">出荷処理</button>':''}<button class="btn alt" data-page="orders">注文一覧</button></div></div><div class="stats"><div class="stat"><span class="muted">表示中の注文</span><strong>${o.length}件</strong></div><div class="stat"><span class="muted">承認待ち</span><strong>${pending}件</strong></div><div class="stat"><span class="muted">出荷対応中</span><strong>${shipping}件</strong></div><div class="stat"><span class="muted">出荷完了</span><strong>${done}件</strong></div></div><section class="panel"><h2>最近の注文</h2>${orderTable(o.slice(-5).reverse())}</section><div class="note">画面右上の「画面切替」で購入者・営業・出荷担当・管理者を切り替えると、注文が同じ架空データのまま連動します。</div>${isAdmin()?`<section class="panel"><h2>管理者の基本業務</h2><p class="muted">オーナーが顧客を登録し、発注用画面をご案内する運用です。まず導入の流れをご覧ください。</p><div class="row"><button class="btn" data-page="guide">導入・顧客への案内</button><button class="btn alt" data-page="customers">取引先・顧客管理</button><button class="btn alt" data-page="company">会社・営業所設定</button><button class="btn alt" data-page="line">LINE連携</button><button class="btn alt" data-page="staff">スタッフ・権限</button></div></section>`:""}`;}
 function guideHTML(){
@@ -232,7 +237,7 @@ function onSubmit(e){
     const r9Target = Object.hasOwn(r9Routes,r9Key) ? r9Routes[r9Key] : ['seller_admin','dashboard'];
     entered=true;roleKey=r9Target[0];page=r9Target[1];
     flash=roleKey==='seller_admin'&&page==='dashboard'?'卸売管理者の画面を表示しました。導入・顧客への案内から運用の流れを確認できます。':current().name+' の指定画面を表示しました。';
-    render();return;
+    render();window.OrderSupport?.startRequested();return;
   }
   if(!entered)throw Error('まずDEMOに入ってください。');
   const fd=new FormData(form);
