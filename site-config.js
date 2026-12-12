@@ -136,7 +136,8 @@ window.DPRO_SITE_CONFIG = Object.freeze({
 
   function applyHomeProof() {
     const finalCta = document.querySelector('.or-cta');
-    if (!finalCta || document.getElementById('home-completed-product-proof')) return;
+    // The official home already contains the industry guide and real case sections.
+    if (!finalCta || document.getElementById('systems-handoff') || document.getElementById('home-completed-product-proof')) return;
     const proof = makeSalesProof({ id: 'home-completed-product-proof' });
     finalCta.insertAdjacentElement('beforebegin', proof);
   }

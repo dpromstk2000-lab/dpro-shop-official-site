@@ -37,7 +37,6 @@ function render(){
   const nav=document.createElement('nav');nav.id='dpro-r10c-nav';nav.className='dpro-r10c-nav';nav.setAttribute('aria-label','メインナビゲーション');
   const add=(label,href,cls='',external=false)=>{const link=document.createElement('a');link.textContent=label;link.href=href;if(cls)link.className=cls;if(label===active)link.setAttribute('aria-current','page');if(external){link.target='_blank';link.rel='noopener noreferrer';}nav.append(link);};
   menuItems.forEach(([label,path])=>add(label,url(path)));
-  add('赤｜製品一覧（58件） ↗','https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems.html#browse','dpro-r10c-product',true);
   add('LINEで無料相談','https://lin.ee/YxJGXV6D','dpro-r10c-line',true);
   inner.append(nav);header.append(inner);header.classList.add('dpro-r10c-header');header.classList.toggle('dpro-r10c-fixed',fixed);
   headers.filter(h=>h!==header).forEach(h=>{h.classList.add('dpro-r10c-retired');if(h.id==='top')h.removeAttribute('id');});
