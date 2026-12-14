@@ -1,0 +1,87 @@
+name: DPRO Official - Square header cache refresh R4
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dpro-official-square-header-cache-r4.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dpro-official-square-header-cache-r4
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Refresh only shared header script URLs
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, subprocess
+          header = Path('dpro-r10c-header.js').read_bytes()
+          assert b'https://dpro-shop.square.site/' in header
+          assert '商品・お支払い'.encode() in header
+          assert b"menuItems.forEach(([label,path,external=false])=>add(label,url(path),'',external));" in header
+          rev = b'dpro-r10c-header.js?v=20261214-square-r4'
+          pat = re.compile(rb'dpro-r10c-header\.js(?:\?v=[A-Za-z0-9._-]+)?(?=[\"\'])')
+          names = subprocess.check_output(['git','ls-files','-z']).decode().split('\0')
+          helpers = {'site-config.js', 'script.js', 'systems/systems.js'}
+          changed = []
+          matched = set()
+          for name in names:
+              if not name or name.startswith('.') or not (name.endswith('.html') or name in helpers):
+                  continue
+              p = Path(name)
+              before = p.read_bytes()
+              if name in helpers:
+                  after, count = pat.subn(rev, before)
+              else:
+                  count = 0
+                  def change_tag(m):
+                      global count
+                      tag, n = pat.subn(rev, m.group())
+                      count += n
+                      return tag
+                  after = re.sub(rb'<script\b[^>]*\bsrc\s*=\s*[\"\'][^\"\']*dpro-r10c-header\.js[^\"\']*[\"\'][^>]*>', change_tag, before, flags=re.I)
+              if count:
+                  matched.add(name)
+              if after != before:
+                  assert after.count(rev) >= count
+                  p.write_bytes(after)
+                  changed.append(name)
+                  print(f'{name}: {count} header reference(s)')
+          assert {'index.html','pricing.html','systems/index.html',*helpers} <= matched, matched
+          actual = set(subprocess.check_output(['git','diff','--name-only','-z']).decode().strip('\0').split('\0')) - {''}
+          assert actual == set(changed), (actual, changed)
+          print(f'QA PASS: matched {len(matched)} files, changed {len(changed)} files; header source preserved')
+          PY
+          node --check dpro-r10c-header.js
+          node --check site-config.js
+          node --check script.js
+          node --check systems/systems.js
+          git diff --check
+      - name: Prepare review branch (no direct production changes)
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --quiet; then
+            echo 'No source changes necessary.'
+            exit 0
+          fi
+          branch="square-header-cache-r4-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git switch -c "$branch"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -u
+          git commit -m 'Refresh shared header script URLs for Square navigation'
+          git push origin "HEAD:refs/heads/$branch"
+          echo "### Merge review branch" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://github.com/${GITHUB_REPOSITORY}/compare/main...${branch}?expand=1" >> "$GITHUB_STEP_SUMMARY"
