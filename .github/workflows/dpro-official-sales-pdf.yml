@@ -91,9 +91,10 @@ jobs:
               preview=page.locator('.dpro-downloads a[target="_blank"]')
               assert preview.get_attribute('href')=='dpro-shop-proposal.pdf'
               assert page.request.get(base+'dpro-shop-proposal.pdf').ok
-              page.evaluate("window.__printCalled=0;window.print=()=>window.__printCalled++")
+              page.evaluate("() => { window.__printCalled = 0; window.print = () => { window.__printCalled += 1; }; }")
+              assert page.evaluate('window.__printCalled')==0, "Print counter must start at zero"
               page.locator('.dpro-downloads button').click()
-              assert page.evaluate('window.__printCalled')==1
+              assert page.evaluate('window.__printCalled')==1, "Print button must call window.print exactly once"
               page.emulate_media(media='print')
               assert not page.locator('.dpro-downloads').is_visible()
               updated=page.pdf(prefer_css_page_size=True,print_background=True)
