@@ -1,0 +1,5 @@
+DPRO YAKINIKU R2｜27ページ・公開前確認版
+前回の25ページにP18〜19を追加。説明図は架空例、実画面は既存記録（2026-08-24）。
+proposal-yakiniku-preview.htmlを開く。実画面表示はGitHub接続が必要。
+別添Workflowを公式サイトの.github/workflows/へ上書き配置すると、手動実行で画像内蔵PDF、5ファイル公開候補ZIP、QAログ、最新公開DEMOの読み取り専用キャプチャを生成。自動公開なし。
+本番システム・DB・LINE変更なし。実APIの業務操作は未検証。
