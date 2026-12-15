@@ -1,0 +1,125 @@
+name: DPRO official sales PDFs and flyer download UI
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dpro-official-sales-pdf.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dpro-official-sales-pdf
+  cancel-in-progress: false
+jobs:
+  verify-and-apply:
+    if: github.repository == 'dpromstk2000-lab/dpro-shop-official-site' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify originals and add screen-only document section
+        run: |
+          set -euo pipefail
+          python - <<'PYCODE'
+          from pathlib import Path
+          import hashlib, subprocess
+          p = Path("flyer.html")
+          raw = p.read_bytes()
+          for path, expected in {'flyer.pdf': '8d18767159564605ecd4b79d1005d39112c730069845906e12898e943ec4a380', 'dpro-shop-proposal.pdf': '7bcb438fcd4083c66dac108b48030745c554c94c64ddc8b91835a4fd7cbc6a78'}.items():
+              assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == expected, "PDF mismatch: " + path
+          css = '\n/* DPRO PUBLIC DOCUMENT DOWNLOADS V1 */\n.dpro-downloads{max-width:880px;margin:20px auto 12px;padding:18px 20px;background:#fff;border:1px solid #cadfd2;border-radius:14px;color:#142c22;font-size:14px;line-height:1.5;box-shadow:0 4px 20px #163b2412}\n.dpro-downloads h2{font-size:18px;margin:0 0 4px}.dpro-downloads>p{margin:0 0 12px;color:#4a6254;font-size:13px}.dpro-doc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.dpro-doc-card{min-width:0;border:1px solid #d3e5da;background:#f7fbf8;border-radius:10px;padding:14px}.dpro-doc-card--proposal{background:#f5f8fc;border-color:#c9d9ec}.dpro-doc-card h3{font-size:16px;margin:4px 0}.dpro-doc-card p{font-size:13px;color:#486357;margin:4px 0 10px}.dpro-doc-tag{font-weight:800;font-size:12px;color:#176b49}.dpro-doc-card--proposal .dpro-doc-tag{color:#265b9c}.dpro-doc-actions{display:flex;flex-wrap:wrap;gap:8px}.dpro-doc-actions a,.dpro-doc-actions button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;border-radius:8px;border:1px solid #9eb7ab;background:white;color:#143f2e;cursor:pointer;text-decoration:none}.dpro-doc-actions .dpro-doc-primary{background:#176b49;border-color:#176b49;color:white}.dpro-doc-card--proposal .dpro-doc-primary{background:#265b9c;border-color:#265b9c}.dpro-downloads .dpro-doc-note{font-size:12px;margin:12px 0 0}\n@media screen and (max-width:820px){.dpro-downloads{width:calc(100% - 24px);max-width:none;margin:12px auto;padding:12px}.dpro-doc-grid{grid-template-columns:1fr}.dpro-doc-actions a,.dpro-doc-actions button{flex:1 1 auto}}\n@media print{.dpro-downloads{display:none!important}}\n'
+          markup = '<section class="dpro-downloads" aria-label="営業資料ダウンロード"><h2>総合案内・営業資料</h2><p>目的に合わせて、無料でダウンロード・印刷できます。</p><div class="dpro-doc-grid"><article class="dpro-doc-card"><span class="dpro-doc-tag">A4・1枚</span><h3>総合案内チラシ</h3><p>サービス・料金・導入相談を1枚に集約。</p><div class="dpro-doc-actions"><a class="dpro-doc-primary" href="flyer.pdf" download="DPRO_SHOP_総合案内チラシ.pdf">PDFダウンロード</a><button type="button" onclick="window.print()">A4で印刷</button></div></article><article class="dpro-doc-card dpro-doc-card--proposal"><span class="dpro-doc-tag">A4・13枚</span><h3>総合営業提案書</h3><p>店舗経営・集客・業務効率化の詳しいご案内。</p><div class="dpro-doc-actions"><a class="dpro-doc-primary" href="dpro-shop-proposal.pdf" download="DPRO_SHOP_総合営業提案書.pdf">PDFダウンロード</a><a href="dpro-shop-proposal.pdf" target="_blank" rel="noopener">PDFを開く・印刷</a></div></article></div><p class="dpro-doc-note">PDF内のQRコードはクリック・タップでも開けます。印刷した資料はスマートフォンで読み取れます。</p></section>'
+          source = raw.decode("utf-8")
+          anchor = '</nav><main class="paper">'
+          style = '</style></head>'
+          if css in source and markup in source:
+              old = source.replace(css, '', 1).replace(markup, '', 1)
+              assert hashlib.sha1(b"blob " + str(len(old.encode())).encode() + b"\0" + old.encode()).hexdigest() == '53652f5bd80c7018fe67810982f946d71ee70b57', "Already-patched flyer base changed; review needed"
+          else:
+              assert subprocess.check_output(["git","hash-object","flyer.html"],text=True).strip() == '53652f5bd80c7018fe67810982f946d71ee70b57', "Flyer base changed; abort without publication"
+              assert source.count(anchor)==1 and source.count(style)==1
+              old = source
+              source = source.replace(style, css+style,1).replace(anchor, '</nav>'+markup+'<main class="paper">',1)
+              assert source.replace(css,'',1).replace(markup,'',1)==old
+              p.write_bytes(source.encode("utf-8"))
+          assert source.count(markup)==1 and source.count(css)==1
+          Path(".qa-original-flyer.html").write_bytes(old.encode("utf-8"))
+          print("PASS: original flyer content unchanged; two PDF hashes matched")
+          PYCODE
+      - name: Install isolated browser
+        run: |
+          python -m pip install playwright==1.57.0 pymupdf==1.26.7
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Verify PDF downloads and unchanged A4 output
+        run: |
+          set -euo pipefail
+          python - <<'PYCODE'
+          import fitz, hashlib, threading, functools, http.server
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          expected = {"flyer.pdf":1,"dpro-shop-proposal.pdf":13}
+          uris = {"https://lin.ee/YxJGXV6D","https://dpro-shop.com/","https://dpro-shop.com/systems/"}
+          for name,n in expected.items():
+              with fitz.open(name) as d:
+                  assert len(d)==n
+                  assert all(abs(p.rect.width-595.28)<2 and abs(p.rect.height-841.89)<2 for p in d)
+                  assert uris.issubset({l.get("uri") for l in d[-1].get_links()})
+          class Quiet(http.server.SimpleHTTPRequestHandler):
+              def log_message(self,*args): pass
+          server=http.server.ThreadingHTTPServer(("127.0.0.1",0),Quiet)
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          base=f"http://127.0.0.1:{server.server_port}/"
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch()
+              page=browser.new_page(viewport={"width":1280,"height":900},accept_downloads=True)
+              page.route("**/*",lambda route:route.continue_() if route.request.url.startswith(base) or route.request.url.startswith("data:") else route.abort())
+              before=page.goto(base+".qa-original-flyer.html")
+              assert before.status==200
+              page.evaluate("document.fonts.ready")
+              original=page.pdf(prefer_css_page_size=True,print_background=True)
+              assert page.goto(base+"flyer.html").status==200
+              page.evaluate("document.fonts.ready")
+              assert page.locator(".dpro-downloads").is_visible()
+              for name in expected:
+                  a=page.locator(f'.dpro-downloads a[download][href="{name}"]')
+                  assert a.count()==1
+                  with page.expect_download() as dl: a.click()
+                  assert hashlib.sha256(Path(dl.value.path()).read_bytes()).digest()==hashlib.sha256(Path(name).read_bytes()).digest()
+              preview=page.locator('.dpro-downloads a[target="_blank"]')
+              assert preview.get_attribute('href')=='dpro-shop-proposal.pdf'
+              assert page.request.get(base+'dpro-shop-proposal.pdf').ok
+              page.evaluate("window.__printCalled=0;window.print=()=>window.__printCalled++")
+              page.locator('.dpro-downloads button').click()
+              assert page.evaluate('window.__printCalled')==1
+              page.emulate_media(media='print')
+              assert not page.locator('.dpro-downloads').is_visible()
+              updated=page.pdf(prefer_css_page_size=True,print_background=True)
+              with fitz.open(stream=original,filetype='pdf') as a,fitz.open(stream=updated,filetype='pdf') as b:
+                  assert len(a)==len(b)==1
+                  assert abs(b[0].rect.width-595.28)<2 and abs(b[0].rect.height-841.89)<2
+                  assert a[0].get_pixmap().samples==b[0].get_pixmap().samples,'Printed flyer changed'
+              page.emulate_media(media='screen')
+              for width in (320,390,768):
+                  page.set_viewport_size({'width':width,'height':800})
+                  rect=page.locator('.dpro-downloads').bounding_box()
+                  assert rect['x']>=0 and rect['x']+rect['width']<=width+1
+                  assert page.locator('.dpro-downloads a[download]').count()==2
+              browser.close()
+          server.shutdown()
+          print('PASS: both downloads, PDF links, print button, A4 pixel regression, responsive cards')
+          PYCODE
+      - name: Publish only verified flyer HTML
+        run: |
+          set -euo pipefail
+          rm -f .qa-original-flyer.html
+          git diff --check
+          if git diff --quiet -- flyer.html; then echo 'Already applied'; exit 0; fi
+          test "$(git diff --name-only)" = flyer.html
+          git add -- flyer.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Add official sales PDF download and print controls'
+          git push origin HEAD:main
