@@ -1,0 +1,154 @@
+name: DPRO YAKINIKU R2 proposal review (no publish)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install review tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk libzbar0
+          python -m pip install beautifulsoup4 pillow pyzbar playwright pymupdf
+          python -m playwright install --with-deps chromium
+      - name: Generate candidate and review evidence
+        run: |
+          python - <<'PYTHON'
+          from pathlib import Path
+          import base64, json, shutil, urllib.request, zipfile, io
+          from bs4 import BeautifulSoup
+          from PIL import Image
+          from pyzbar.pyzbar import decode
+          from playwright.sync_api import sync_playwright
+          import fitz
+
+          root=Path.cwd()
+          src=root/'.github/workflows'
+          out=root/'review-output'; out.mkdir(exist_ok=True)
+          candidate=out/'candidate'; candidate.mkdir(exist_ok=True)
+          report={'source':'R2 27-page preview from GitHub','publication':'not published','checks':{},'live_demo':{},'limitations':['Saved screenshots are historical; current captures are review-only.','No login, write operations, LINE sending, or production API verification.','Visual approval required before publication.']}
+          checks=report['checks']
+          try:
+              doc=BeautifulSoup((src/'proposal-yakiniku-preview.html').read_text(encoding='utf-8'),'html.parser')
+              assert len(doc.select('section.sheet'))==27, 'Expected R2 27 sheets'
+              checks['source_sheets']=27
+              cache={}
+              for img in doc.select('img[data-evidence]'):
+                  url=img['src']; assert url.startswith('https://raw.githubusercontent.com/dpromstk2000-lab/dpro-yakiniku-line-liff/5c7d02d48d56d8e48613befb78bc75bd77310f9d/'),url
+                  if url not in cache:
+                      with urllib.request.urlopen(url,timeout=30) as resp: data=resp.read(15000000)
+                      with Image.open(io.BytesIO(data)) as im: im.verify()
+                      cache[url]='data:image/png;base64,'+base64.b64encode(data).decode()
+                  img['src']=cache[url]
+                  missing=img.parent.select_one('.missing')
+                  if missing: missing.decompose()
+              assert len(cache)==5, 'Expected five archived screens'
+              checks['embedded_saved_screens']=len(cache)
+              qrs=[]
+              for img in doc.select('img'):
+                  if 'QR' not in img.get('alt',''): continue
+                  parent=img.find_parent('a'); expected=parent.get('href') if parent else 'https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/index.html?demo=1'
+                  data=base64.b64decode(img['src'].split(',',1)[1]); values=[x.data.decode() for x in decode(Image.open(io.BytesIO(data)))]
+                  assert expected in values, (img.get('alt'),expected,values)
+                  qrs.append(expected)
+              assert len(qrs)==4, qrs
+              checks['source_qr_decoded']=qrs
+              # Preserve the approved design; add only web-only navigation and download controls.
+              nav=doc.new_tag('div',attrs={'class':'toolbar only-web'})
+              for href,label in [('industry-proposals.html','業種別提案書一覧へ戻る'),('dpro-yakiniku-proposal.pdf','PDFダウンロード')]:
+                  a=doc.new_tag('a',href=href); a.string=label
+                  if href.endswith('.pdf'): a['download']=''
+                  nav.append(a)
+              doc.body.insert(0,nav)
+              (candidate/'proposal-yakiniku.html').write_text(str(doc),encoding='utf-8')
+              listing=BeautifulSoup((src/'industry-proposals-preview.html').read_text(encoding='utf-8'),'html.parser')
+              for a in listing.select('a[href]'):
+                  if a['href']=='proposal-yakiniku-preview.html#p02' and a.has_attr('download'):
+                      a['href']='dpro-yakiniku-proposal.pdf'; a.string='PDFダウンロード'
+                  elif a['href'].startswith('proposal-yakiniku-preview.html'):
+                      a['href']=a['href'].replace('proposal-yakiniku-preview.html','proposal-yakiniku.html')
+              (candidate/'industry-proposals.html').write_text(str(listing),encoding='utf-8')
+              # Add the new route to both existing documents, outside print pages.
+              for name in ['flyer.html','proposal.html']:
+                  s=(root/name).read_text(encoding='utf-8')
+                  assert '</body>' in s.lower(),name
+                  if 'href="industry-proposals.html"' not in s:
+                      extra='<style>@media print{.dpro-industry-proposal-link{display:none!important}}</style><div class="dpro-industry-proposal-link" style="text-align:center;padding:18px"><a href="industry-proposals.html" style="display:inline-block;background:#103d31;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:bold">業種別導入ご提案書一覧（オーナー様向け）</a></div>'
+                      import re
+                      s=re.sub(r'</body>',lambda m:extra+m[0],s,count=1,flags=re.I)
+                  (candidate/name).write_text(s,encoding='utf-8')
+              with sync_playwright() as p:
+                  browser=p.chromium.launch()
+                  page=browser.new_page(viewport={'width':794,'height':1122})
+                  page.goto((candidate/'proposal-yakiniku.html').as_uri(),wait_until='load')
+                  page.evaluate('document.fonts.ready')
+                  assert page.locator('img').evaluate_all('(imgs)=>imgs.every(i=>i.complete&&i.naturalWidth>0)'), 'Broken proposal images'
+                  checks['all_proposal_images_loaded']=True
+                  page.emulate_media(media='print')
+                  overlaps=page.locator('section.sheet').evaluate_all('ss=>ss.map(s=>({id:s.id, bottom:s.querySelector(".close").getBoundingClientRect().bottom, footer:s.querySelector(".footer").getBoundingClientRect().top})).filter(x=>x.bottom>x.footer+1)')
+                  checks['print_footer_overlaps']=overlaps
+                  assert not overlaps, overlaps
+                  page.pdf(path=str(candidate/'dpro-yakiniku-proposal.pdf'),format='A4',print_background=True,prefer_css_page_size=True,margin={'top':'0','bottom':'0','left':'0','right':'0'})
+                  page.emulate_media(media='screen'); page.set_viewport_size({'width':390,'height':844})
+                  page.screenshot(path=str(out/'mobile-proposal.png'))
+                  checks['mobile_horizontal_overflow']=page.evaluate('document.documentElement.scrollWidth > innerWidth+1')
+                  assert not checks['mobile_horizontal_overflow'], 'Mobile horizontal overflow'
+                  page.close()
+                  # Open only demo pages; block all non-GET/HEAD and off-origin requests.
+                  demo='https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/'
+                  context=browser.new_context(service_workers='block')
+                  def route(r):
+                      req=r.request
+                      if req.method not in ('GET','HEAD') or not req.url.startswith(demo): r.abort()
+                      else: r.continue_()
+                  context.route('**/*',route)
+                  for name,w,h in [('index',390,844),('member',390,844),('owner',1440,900),('reception',1024,768),('owner-ipad',1024,768)]:
+                      tab=context.new_page()
+                      tab.set_viewport_size({'width':w,'height':h})
+                      try:
+                          resp=tab.goto(demo+name+'.html?demo=1',wait_until='domcontentloaded',timeout=25000)
+                          tab.wait_for_timeout(1500)
+                          tab.screenshot(path=str(out/('current-demo-'+name+'.png')))
+                          report['live_demo'][name]={'status':resp.status if resp else None,'title':tab.title(),'review':'read-only, external APIs blocked; not a functional pass'}
+                      except Exception as e: report['live_demo'][name]={'error':str(e)}
+                      finally: tab.close()
+                  context.close(); browser.close()
+              pdf=fitz.open(candidate/'dpro-yakiniku-proposal.pdf')
+              checks['pdf_pages']=len(pdf); assert len(pdf)==27,len(pdf)
+              assert all(abs(p.rect.width-595.28)<3 and abs(p.rect.height-841.89)<3 for p in pdf), 'Not A4'
+              checks['pdf_a4']=True
+              qr_pdf=set(); previews=out/'print-pages'; previews.mkdir(exist_ok=True)
+              for i,p in enumerate(pdf):
+                  pix=p.get_pixmap(matrix=fitz.Matrix(2.5,2.5),alpha=False)
+                  im=Image.frombytes('RGB',[pix.width,pix.height],pix.samples)
+                  im.save(previews/f'{i+1:02d}.png')
+                  qr_pdf.update(z.data.decode() for z in decode(im))
+              checks['pdf_qr_decoded']=sorted(qr_pdf)
+              assert set(qrs)<=qr_pdf, (set(qrs)-qr_pdf)
+              checks['candidate_files']=sorted(x.name for x in candidate.iterdir())
+              assert len(checks['candidate_files'])==5
+              with zipfile.ZipFile(out/'DPRO_YAKINIKU_R2_PUBLICATION_CANDIDATE.zip','w',zipfile.ZIP_DEFLATED) as z:
+                  for f in sorted(candidate.iterdir()): z.write(f,f.name)
+              report['result']='candidate generated; visual and current demo review pending'
+          except Exception as e:
+              report['result']='failed'; report['error']=repr(e); raise
+          finally:
+              (out/'QA_REPORT.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+          PYTHON
+      - name: Upload review evidence (not a deployment)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DPRO-YAKINIKU-R2-review
+          path: review-output/
+          if-no-files-found: warn
+          retention-days: 7
