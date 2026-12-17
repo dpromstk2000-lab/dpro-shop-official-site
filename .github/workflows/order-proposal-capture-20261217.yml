@@ -15,8 +15,12 @@ jobs:
     timeout-minutes: 25
     env:
       SOURCE_BASE: 102b9a4458022edc300e973e6d2d08da77222300
-      EVIDENCE: ${{ runner.temp }}/order-proposal-evidence
     steps:
+      - name: Initialize runner evidence directory
+        shell: bash
+        run: |
+          echo "EVIDENCE=$RUNNER_TEMP/order-proposal-evidence" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/order-proposal-evidence"
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -147,6 +151,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: order-proposal-capture-evidence-20261217
-          path: ${{ env.EVIDENCE }}
+          path: ${{ runner.temp }}/order-proposal-evidence
           if-no-files-found: error
           retention-days: 14
