@@ -1,0 +1,152 @@
+name: ORDER proposal isolated capture 20261217
+on:
+  push:
+    branches: [order-proposal-capture-20261217]
+    paths: ['.github/workflows/order-proposal-capture-20261217.yml']
+permissions:
+  contents: read
+concurrency:
+  group: order-proposal-capture-20261217
+  cancel-in-progress: false
+jobs:
+  capture:
+    if: github.repository == 'dpromstk2000-lab/dpro-shop-official-site' && github.ref == 'refs/heads/order-proposal-capture-20261217'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      SOURCE_BASE: 102b9a4458022edc300e973e6d2d08da77222300
+      EVIDENCE: ${{ runner.temp }}/order-proposal-evidence
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact source and workflow-only diff
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$EVIDENCE"
+          git merge-base --is-ancestor "$SOURCE_BASE" HEAD
+          test "$(git diff --name-only "$SOURCE_BASE" HEAD)" = '.github/workflows/order-proposal-capture-20261217.yml'
+          git diff --name-status "$SOURCE_BASE" HEAD | tee "$EVIDENCE/BRANCH_DIFF.txt"
+          test "$(git hash-object order/demo.html)" = '3014ad3b3c99a5c62f964d98d1d9307cdeb8d98b'
+          test "$(git hash-object order/demo.js)" = 'd9a0a434edb1c9b9c27701832ecfd8cd469eb92d'
+          test "$(git hash-object order/r13c-support.js)" = '133461a4612fbfeee8b06e272c8390d50187181e'
+          test "$(git hash-object .github/workflows/order-r13c-support-qa.yml)" = 'aa51cc3683ac88b8f68336335b794be020d855ee'
+          git rev-parse HEAD | tee "$EVIDENCE/CHECKOUT_SHA.txt"
+          node --check order/demo.js
+          node --check order/r13c-support.js
+          node --input-type=module --check < order/app.js
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test tooling (not app dependencies)
+        run: |
+          python -m pip install playwright==1.55.0 pypdf==6.1.0
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Latest isolated screenshots and network audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/order_capture.py" <<'PYTHON'
+          import functools, hashlib, http.server, json, os, pathlib, re, shutil, threading, traceback
+          from urllib.parse import urlsplit
+          from playwright.sync_api import sync_playwright
+
+          root=pathlib.Path.cwd().resolve(); out=pathlib.Path(os.environ['EVIDENCE']).resolve(); out.mkdir(parents=True,exist_ok=True)
+          shots=out/'screens'; shots.mkdir(exist_ok=True)
+          allowed={'/demo.html','/demo.js','/r13c-support.js','/r13c-support.html'}
+          class Handler(http.server.SimpleHTTPRequestHandler):
+              def log_message(self,*args): pass
+              def do_GET(self):
+                  if urlsplit(self.path).path not in allowed: self.send_error(403); return
+                  super().do_GET()
+              def do_HEAD(self):
+                  if urlsplit(self.path).path not in allowed: self.send_error(403); return
+                  super().do_HEAD()
+          server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(root/'order')))
+          threading.Thread(target=server.serve_forever,daemon=True).start(); base=f'http://127.0.0.1:{server.server_port}'
+          report={'source_base':os.environ['SOURCE_BASE'],'checkout':os.environ['GITHUB_SHA'],'scope':'Official site checkout, fictional demo only; no live API test','tests':[],'requests':[],'blocked':[],'errors':[],'screens':[]}
+          def save(): (out/'CAPTURE_QA_RESULT.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          def check(name,fn):
+              try: fn(); report['tests'].append({'name':name,'status':'PASS'})
+              except Exception as e: report['tests'].append({'name':name,'status':'FAIL','error':repr(e)}); print('FAIL',name,repr(e),flush=True)
+              finally: save()
+          def capture(p,name):
+              path=shots/(name+'.png'); p.screenshot(path=str(path),full_page=True,animations='disabled'); report['screens'].append({'file':str(path.relative_to(out)),'heading':p.locator('#main h1').inner_text() if p.locator('#main h1').count() else p.title(),'viewport':p.viewport_size,'sha256':hashlib.sha256(path.read_bytes()).hexdigest()})
+          routes=[('admin','seller_admin','今日の状況'),('buyer-order','buyer_a','新規発注'),('buyer-history','buyer_b','注文一覧'),('buyer-catalog','buyer_a','商品・契約単価'),('sales','seller_sales','注文一覧'),('ship','seller_shipper','出荷・分納'),('orders','seller_admin','注文一覧'),('catalog','seller_admin','商品・契約単価'),('settings','seller_admin','管理台帳（DEMO）'),('customers','seller_admin','取引先・顧客管理'),('company','seller_admin','会社・営業所設定'),('line','seller_admin','公式LINE連携'),('staff','seller_admin','スタッフ・権限'),('guide','seller_admin','導入・顧客への案内')]
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(args=['--no-sandbox','--disable-background-networking'])
+              def ctx(w=1440):
+                  c=browser.new_context(viewport={'width':w,'height':900 if w>768 else 844},service_workers='block',permissions=[],has_touch=w<=768)
+                  c.set_default_timeout(6000)
+                  def guard(route):
+                      q=route.request; u=urlsplit(q.url); rec={'method':q.method,'url':u.scheme+'://'+u.netloc+u.path,'resource':q.resource_type}
+                      report['requests'].append(rec)
+                      if q.method not in ('GET','HEAD') or f'{u.scheme}://{u.netloc}'!=base or u.path not in allowed:
+                          report['blocked'].append(rec); route.abort()
+                      else: route.continue_()
+                  c.route('**/*',guard)
+                  c.route_web_socket('**/*',lambda ws:(report['blocked'].append({'method':'WEBSOCKET','url':urlsplit(ws.url).netloc}),ws.close()))
+                  c.on('page',lambda p:p.on('pageerror',lambda e:report['errors'].append(str(e))))
+                  return c
+              def login(p,key):
+                  p.goto(base+'/demo.html?r9='+key); p.locator('[name=code]').fill('1234'); p.locator('#loginForm button').click(); p.locator('#order-support-entry').wait_for()
+              def page_route(w,key,role,heading):
+                  c=ctx(w); p=c.new_page()
+                  try:
+                      if key=='admin':
+                          p.goto(base+'/demo.html?r9=admin'); capture(p,f'{w}-00-login'); p.locator('[name=code]').fill('0000'); p.locator('#loginForm button').click(); assert p.locator('#loginForm').count()==1
+                      login(p,key); assert p.locator('#roleSelect').input_value()==role; assert p.locator('#main h1').inner_text()==heading, p.locator('#main h1').inner_text(); assert p.locator('#order-support-entry').count()==1
+                      assert p.locator('#menu button:last-child').get_attribute('id')=='order-support-entry'; capture(p,f'{w}-{key}')
+                      if key=='admin':
+                          p.locator('#order-support-entry').click(); assert p.locator('.order-support-cards button').count()==3; capture(p,f'{w}-support'); p.keyboard.press('Escape'); assert p.locator('.order-support-modal').count()==0
+                  finally: c.close()
+              for w in (1440,390):
+                  for key,role,heading in routes: check(f'{w}px {key} role + heading + support',lambda w=w,key=key,role=role,heading=heading:page_route(w,key,role,heading))
+              def flow():
+                  c=ctx(); p=c.new_page(); oid='DEMO-1004'
+                  try:
+                      login(p,'buyer-order'); p.locator('[name=q_p1]').fill('4'); p.locator('[name=note]').fill('撮影QA用・架空注文'); p.locator('#newOrderForm button[type=submit]').click(); row=p.locator('tr').filter(has_text=oid); assert row.locator('.tag').inner_text()=='承認待ち'; capture(p,'flow-01-created')
+                      p.locator('#roleSelect').select_option('buyer_b'); p.locator('#menu [data-page=orders]').click(); assert p.get_by_text(oid,exact=True).count()==0
+                      p.locator('#roleSelect').select_option('seller_sales'); p.locator('#menu [data-page=orders]').click(); p.locator(f'[data-action=confirm][data-id="{oid}"]').click(); assert p.locator('tr').filter(has_text=oid).locator('.tag').inner_text()=='承認済み'; capture(p,'flow-02-approved')
+                      p.locator('#roleSelect').select_option('seller_shipper'); p.locator('#menu [data-page=shipping]').click(); form=p.locator(f'.shipForm[data-id="{oid}"]'); assert form.count()==1; assert '参考金額' not in p.locator('#main').inner_text(); form.locator('[name=ship_p1]').fill('2'); form.locator('button[type=submit]').click(); assert p.locator(f'.shipForm[data-id="{oid}"]').locator('[name=ship_p1]').get_attribute('max')=='2'; capture(p,'flow-03-partial')
+                      form=p.locator(f'.shipForm[data-id="{oid}"]'); form.locator('[name=ship_p1]').fill('2'); form.locator('button[type=submit]').click(); assert p.locator(f'.shipForm[data-id="{oid}"]').count()==0; p.locator('#roleSelect').select_option('seller_admin'); p.locator('#menu [data-page=orders]').click(); assert p.locator('tr').filter(has_text=oid).locator('.tag').inner_text()=='出荷完了'; capture(p,'flow-04-complete')
+                      p.reload(); p.locator('[name=code]').fill('1234'); p.locator('#loginForm button').click(); p.locator('#menu [data-page=orders]').click(); assert p.get_by_text(oid,exact=True).count()==0
+                  finally: c.close()
+              check('fictional order > buyer isolation > approve > partial > complete > reload resets',flow)
+              browser.close()
+          server.shutdown()
+          check('network: no external requests, writes, websocket or JS error',lambda: (_ for _ in ()).throw(AssertionError({'blocked':report['blocked'],'errors':report['errors']})) if report['blocked'] or report['errors'] else None)
+          photo=root/'systems/order-r10-hero.webp'
+          check('official cover photo present',lambda: (_ for _ in ()).throw(AssertionError('missing official image')) if not photo.is_file() or photo.stat().st_size==0 else shutil.copy2(photo,out/'order-r10-hero.webp'))
+          report['source_files']={p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in ['order/demo.html','order/demo.js','order/r13c-support.html','order/r13c-support.js','order/app.js','order/index.html','order/config.js','systems/order.html','systems/order-r10-hero.webp'] if (root/p).is_file()}
+          report['pass']=all(t['status']=='PASS' for t in report['tests']); save(); print('RESULT',sum(t['status']=='PASS' for t in report['tests']),'/',len(report['tests'])); assert report['pass']
+          PYTHON
+          python "$RUNNER_TEMP/order_capture.py" 2>&1 | tee "$EVIDENCE/CAPTURE_LOG.txt"
+      - name: Re-run pinned R13C regression (existing Python test only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PYTHON'
+          import os,pathlib,re,textwrap
+          src=pathlib.Path('.github/workflows/order-r13c-support-qa.yml').read_text()
+          start = "cat > \"$RUNNER_TEMP/order_qa.py\" <<'PY'\n"
+          assert start in src, 'Existing test extraction failed'
+          body=src.split(start,1)[1].split('\n          PY\n',1)[0]
+          assert 'python "$RUNNER_TEMP/order_qa.py"' not in body, 'Heredoc extraction failed'
+          pathlib.Path(os.environ['RUNNER_TEMP'],'order_qa.py').write_text(textwrap.dedent(body))
+          PYTHON
+          export ORDER_ROOT="$GITHUB_WORKSPACE/order"
+          export QA_OUT="$EVIDENCE/r13c-regression"
+          export CHROMIUM_PATH=''
+          python "$RUNNER_TEMP/order_qa.py" 2>&1 | tee "$EVIDENCE/R13C_LOG.txt"
+      - name: Upload isolated evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: order-proposal-capture-evidence-20261217
+          path: ${{ env.EVIDENCE }}
+          if-no-files-found: error
+          retention-days: 14
