@@ -34,6 +34,29 @@ function render(){
   const a=brand||document.createElement('a');a.classList.add('dpro-r10c-brand');a.href=url('');a.setAttribute('aria-label','DPRO SHOP トップへ');
   if(!brand)a.innerHTML='<span aria-hidden="true">D</span><div><strong>DPRO SHOP</strong><small>OFFICIAL SITE</small></div>';
   inner.append(a);
+  const shortcut=document.createElement('a');
+  shortcut.href=url('industry-proposals');
+  shortcut.className='dp-guide';
+  shortcut.textContent='業種別資料';
+  inner.append(shortcut);
+  style.textContent+=`
+  body .dpro-r10c-inner a.dp-guide,body a.dp-direct{display:inline-flex!important;align-items:center;justify-content:center;border-radius:8px!important;background:#c0f6db!important;color:#103d31!important;font:bold 14px/1.4 sans-serif!important;letter-spacing:0!important;padding:11px 14px!important;white-space:nowrap;text-decoration:none!important}
+  body .dpro-r10c-inner a.dp-guide{margin-left:auto!important}
+  body a.dp-direct{margin:12px 0!important;white-space:normal;border:1px solid #479878!important}
+  body a.dp-guide:hover,body a.dp-direct:hover{text-decoration:underline!important}
+  @media(max-width:1350px){body .dpro-r10c-inner{gap:6px!important}body .dpro-r10c-inner a.dp-guide{font-size:12px!important;padding:10px 8px!important}}
+  @media(max-width:450px){body .dpro-r10c-inner .dpro-r10c-menu{font-size:0!important;width:42px!important;min-width:42px!important;padding:0!important}body .dpro-r10c-menu:after{content:'☰';font-size:22px}}
+  @media print{body a.dp-direct{display:none!important}}`;
+  const catalog={"yakiniku": "yakiniku", "bakery": "bakery", "cake": "cake", "takeout": "takeout", "izakaya": "izakaya", "car-service": "car-service", "used-car": "used-car", "eye-salon": "eye-salon", "cosmetics": "cosmetics", "esthe": "esthe", "yoga": "yoga", "gym": "gym", "nail": "nail", "hair": "hair-salon", "salon": "salon", "flower-shop": "flower-shop", "repair": "repair", "green-rental": "green-rental", "photo-studio": "photo-studio", "pet-salon": "pet-salon", "estate": "estate", "reform": "reform", "construction": "construction", "landscape-exterior": "landscape-exterior", "disposal": "disposal", "cleaning": "cleaning", "housekeep": "housekeep", "pest-env": "pest-env", "school": "school", "gakudo": "gakudo", "stay": "stay", "shiho": "shiho", "gyosei": "gyosei", "sharoushi": "sharoushi", "chosashi": "chosashi", "tax-accounting": "tax-accounting", "funeral": "funeral", "buyback": "buyback", "clinic-shuttle": "clinic-shuttle", "medical": "medical", "visit-ahaki": "visit-ahaki", "osteopathic": "osteopathic", "vet": "pet-care", "dental": "dental", "dayservice": "dayservice", "home-nursing": "home-nursing", "homecare": "homecare", "btype": "btype", "houkago-dayservice": "houkago-dayservice", "careplan": "careplan", "welfare-equipment": "welfare-equipment", "sodan": "sodan", "caretaxi": "caretaxi", "senior-meal-delivery": "senior-meal-delivery", "shuttle": "welfare-shuttle", "salesnavi": "salesnavi", "maintenance": "maintenance", "order": "order"};
+  const id=catalog[route.split('/')[1]];
+  const title=document.querySelector('main h1')||document.querySelector('h1');
+  if(title && (route==='systems'||(route.startsWith('systems/')&&id))){
+    const direct=document.createElement('a');
+    direct.className='dp-direct';
+    direct.href=url(id?'proposal-'+id+'.html':'industry-proposals');
+    direct.textContent=id?'この業種の導入提案書を見る →':'58業種の導入提案書を見る →';
+    title.after(direct);
+  }
   const button=document.createElement('button');button.className='dpro-r10c-menu';button.type='button';button.setAttribute('aria-controls','dpro-r10c-nav');button.setAttribute('aria-expanded','false');button.setAttribute('aria-label','メニューを開く');button.textContent='☰ メニュー';inner.append(button);
   const nav=document.createElement('nav');nav.id='dpro-r10c-nav';nav.className='dpro-r10c-nav';nav.setAttribute('aria-label','メインナビゲーション');
   const add=(label,href,cls='',external=false)=>{const link=document.createElement('a');link.textContent=label;link.href=href;if(cls)link.className=cls;if(label===active)link.setAttribute('aria-current','page');if(external){link.target='_blank';link.rel='noopener noreferrer';}nav.append(link);};
