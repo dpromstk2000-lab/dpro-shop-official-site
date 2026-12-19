@@ -121,8 +121,65 @@
 }
 </style>
 
+<style id="dpro-service-video-style">
+#dpro-service-video{background:#f5f7f3;color:#18392b;padding:clamp(28px,5vw,56px) 16px;scroll-margin-top:92px}
+#dpro-service-video .dpro-video-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:clamp(20px,4vw,48px);align-items:center}
+#dpro-service-video h2{color:#173b2c;font-size:clamp(24px,3vw,37px);line-height:1.4;margin:0 0 14px;letter-spacing:.02em}
+#dpro-service-video p{color:#395448;line-height:1.75;margin:0 0 14px;font-size:16px}
+#dpro-service-video .dpro-video-player{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#102d23;box-shadow:0 8px 26px #20382b22}
+#dpro-service-video .dpro-video-player a{display:block;width:100%;height:100%;position:relative}
+#dpro-service-video .dpro-video-player img{display:block;width:100%;height:100%;object-fit:cover}
+#dpro-service-video .dpro-video-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:2px solid #fff;background:#143f2cee;color:#fff;font-family:inherit;font-size:26px;line-height:1;display:grid;place-items:center;width:76px;height:58px;border-radius:18px;box-shadow:0 4px 16px #0005}
+#dpro-service-video .dpro-video-player a:hover .dpro-video-play{background:#b91c1c}
+#dpro-service-video .dpro-video-player iframe{width:100%;height:100%;border:0;display:block}
+#dpro-service-video .dpro-video-action{display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:11px 18px;border-radius:9px;background:#1f6248;color:#fff;text-decoration:none;font-weight:700;line-height:1.4}
+#dpro-service-video .dpro-video-action:hover{background:#174d39}
+#dpro-service-video .dpro-video-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin-top:8px;color:#425b50;font-size:12px}
+#dpro-service-video .dpro-video-meta a{color:#285a44;text-decoration:underline}
+#dpro-service-video a:focus-visible{outline:3px solid #b68a45;outline-offset:3px}
+#dpro-service-video .dpro-video-player a:focus-visible{outline-offset:-4px}
+@media(max-width:760px){#dpro-service-video .dpro-video-inner{grid-template-columns:minmax(0,1fr);gap:16px}#dpro-service-video .dpro-video-copy{text-align:center}#dpro-service-video .dpro-video-action{width:100%;box-sizing:border-box}#dpro-service-video .dpro-video-play{width:62px;height:48px}}
+</style>
 </head><body class="official-v33"><a class="v33-skip" href="#main">本文へ移動</a><header class="v33-header"><div class="v33-header__inner"><a class="v33-brand" href="./"><span class="v33-brand__mark">D</span><span><strong>DPRO SHOP</strong><small>OFFICIAL SITE</small></span></a><button class="v33-menu" type="button" aria-controls="v33-nav" aria-expanded="false" aria-label="メニューを開く"><i></i><i></i><i></i></button><nav class="v33-nav" id="v33-nav"><a href="line-build">LINE構築</a><a href="line-operation">LINE運用</a><a href="website" aria-current="page">HP制作</a><a href="systems/">DPROシステム</a><a href="pricing">料金</a><a href="about">DPRO SHOP</a><a class="v33-nav__product" data-r7-direct target="_blank" rel="noopener" href="https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems.html#browse">赤｜製品一覧（58件） ↗</a><a class="v33-nav__cta" data-line-consult target="_blank" rel="noopener" href="https://lin.ee/YxJGXV6D">LINEで無料相談</a></nav></div></header>
 <main id="main"><section class="v33-hero"><div class="v33-shell v33-hero__grid"><div class="v33-reveal"><nav class="v33-breadcrumb"><a href="./">DPRO SHOP</a><span>／</span><strong>ホームページ制作</strong></nav><p class="v33-eyebrow">DPRO WEBSITE SERVICE</p><h1>見られるだけのHP<span class="dpro-jp-keep">から、</span><em>店舗と一緒に動くHPへ。</em></h1><p class="v33-lead">福岡から全国へ、オンラインでお店のホームページを制作します。料金や場所を調べたお客様が、スマホから<strong>WEB予約・LINE相談・電話・地図</strong>へ迷わず進めるページを作ります。</p><div class="v33-actions"><a class="v33-button v33-button--primary" href="#plans">4プランを比較</a><a class="v33-button v33-button--ghost" href="#examples">制作例を見る</a><a class="v33-button v33-button--ghost" href="#connected">LINE・WEB連携</a></div></div><div class="v33-visual v33-reveal"><div class="v33-visual__head"><strong>WEB予約の入口</strong><span>CONNECTED</span></div><div class="v33-mini-flow"><div class="v33-mini-node v33-mini-node--web"><b>WEB</b><strong>ホームページで予約</strong><small>検索・サービス確認からそのまま受付</small></div><div class="v33-mini-route"><i></i></div><div class="v33-mini-node v33-mini-node--core"><b>DPRO</b><strong>予約を一元管理</strong><small>LINE予約と同じ店舗管理へ</small></div></div><div class="v33-visual__stack"><span>検索・情報確認 <b>WEB</b></span><span>予約・相談 <b>ENTRY</b></span><span>店舗管理 <b>DPRO</b></span></div><div class="v33-visual__badge">WEB IS AN ENTRY, TOO.</div></div></div></section>
+ <!-- DPRO SHOP service introduction video R01 -->
+ <section id="dpro-service-video" aria-labelledby="dpro-service-video-title">
+  <div class="dpro-video-inner">
+   <div class="dpro-video-copy">
+    <h2 id="dpro-service-video-title">約44秒でわかる<br>ホームページ制作</h2>
+    <p>見られるだけではなく、LINE相談やWEB予約へつながるホームページ。DPRO SHOPの制作サービスをご紹介します。</p>
+    <a class="dpro-video-action" href="#examples">ホームページ制作例を見る →</a>
+   </div>
+   <div>
+    <div class="dpro-video-player" id="dpro-service-video-player">
+     <a href="https://youtu.be/_C1n_sbw530" id="dpro-service-video-launch" aria-label="ホームページ制作の公式紹介動画を再生">
+      <img src="dpro-website-video-thumbnail-r1.webp" alt="ホームページ制作の公式紹介動画サムネイル" width="1280" height="720" loading="lazy" decoding="async">
+      <span class="dpro-video-play" aria-hidden="true">▶</span>
+     </a>
+    </div>
+    <div class="dpro-video-meta"><a href="https://youtu.be/_C1n_sbw530" target="_blank" rel="noopener noreferrer">YouTubeで見る ↗</a><span>音声読み上げ：<a href="https://ondoku3.com/" target="_blank" rel="noopener noreferrer">音読さん</a></span></div>
+   </div>
+  </div>
+ </section>
+ <script id="dpro-service-video-script">
+ (function(){
+  var launch=document.getElementById('dpro-service-video-launch'),player=document.getElementById('dpro-service-video-player');
+  if(!launch||!player)return;
+  launch.addEventListener('click',function(e){
+   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+   e.preventDefault();
+   var frame=document.createElement('iframe');
+   frame.title='DPRO SHOP ホームページ制作 公式紹介動画';
+   frame.src='https://www.youtube-nocookie.com/embed/_C1n_sbw530?autoplay=1&playsinline=1&rel=0';
+   frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+   frame.setAttribute('allowfullscreen','');
+   frame.referrerPolicy='strict-origin-when-cross-origin';
+   player.replaceChildren(frame);frame.focus();
+  },{once:false});
+ })();
+ </script>
+ <!-- /DPRO SHOP service introduction video R01 -->
+
 <section class="v33-strip"><div class="v33-strip__inner"><span>検索で知る</span><i></i><span>サービスを見る</span><i></i><span>WEBで予約</span><i></i><span>LINEで相談</span><i></i><span>DPROへ集約</span><i></i><span>店舗で管理</span></div></section>
 <section class="v33-section" id="features"><div class="v33-shell"><header class="v33-head v33-reveal"><small>WHY DPRO WEBSITE</small><h2><span class="dpro-jp-keep">ホームページ</span>だけで、<br><em>終わらせません。</em></h2><p>文章や画像を並べるだけではなく、初めて見るお客様が次の行動へ進み、店舗側も運用しやすい導線を作ります。</p></header><div class="v33-card-grid"><article class="v33-card v33-reveal"><span>01 / INFORMATION</span><h3>情報を整理する</h3><p>サービス、料金、強み、流れ、FAQを、初めて見る方にも分かりやすく構成します。</p></article><article class="v33-card v33-reveal"><span>02 / WEB ENTRY</span><h3>WEB予約へつなげる</h3><p>ホームページを予約・問い合わせの入口として活用し、必要な受付導線を設計します。</p></article><article class="v33-card v33-reveal"><span>03 / LINE ENTRY</span><h3>LINEにもつなげる</h3><p>LINE相談・予約・会員導線など、店舗に合う入口を各ページから迷わず進めるようにします。</p></article><article class="v33-card v33-reveal"><span>04 / BUSINESS SYSTEM</span><h3>DPROへつなげる</h3><p>対象店舗では、LINE・WEBから入った受付をDPROで一元管理できる構成へ発展させます。</p></article><article class="v33-card v33-reveal"><span>05 / DAILY UPDATE</span><h3>日常情報を運用する</h3><p>ビジネス仕様では、営業情報やお知らせなどをDPRO管理側から反映する構成も設計できます。</p></article><article class="v33-card v33-reveal"><span>06 / AFTER RELEASE</span><h3>公開後を支える</h3><p>SSL、リンク、表示不具合などを確認する基本保守を用意しています。</p></article></div></div></section>
 <section class="v33-section v33-section--soft" id="plans"><div class="v33-shell"><header class="v33-head v33-reveal"><small>WEBSITE PLANS</small><h2>目的に合わせて選べる、<br><em>4つの制作プラン。</em></h2><p>価格差はページ数だけではありません。独立型か、LINE・DPROと一体運用するかまで含めて選べます。</p></header><div class="v33-price-grid"><article class="v33-plan v33-reveal"><small>01 EASY WEBSITE</small><h3>DPROかんたん<span class="dpro-jp-keep">ホームページ</span></h3><strong>33,000円</strong><p>初めてホームページを持つ店舗向け。Googleサイト等を使用して必要情報を整理。</p><ul><li>最大3ページ程度</li><li>LINE・電話・地図導線</li><li>スマホ表示</li><li>修正1回</li></ul></article><article class="v33-plan v33-reveal"><small>02 ORIGINAL LP</small><h3>DPROオリジナルLP</h3><strong>88,000円</strong><p>一つの商品・サービスを縦長ページへ集中的にまとめるオリジナルLP。</p><ul><li>6〜8セクション程度</li><li>LINE・電話・地図導線</li><li>基本SEO・SNS共有</li><li>修正2回</li></ul></article><article class="v33-plan v33-reveal"><small>03 ORIGINAL WEBSITE</small><h3>DPROオリジナル<span class="dpro-jp-keep">ホームページ</span></h3><strong>165,000円</strong><p>高いデザイン品質を基準に、最大5ページ程度へ内容を絞った本格サイト。</p><ul><li>最大5ページ程度</li><li>料金・流れ・FAQ</li><li>SEO・OGP・解析設定</li><li>修正3回</li></ul></article><article class="v33-plan v33-plan--featured v33-reveal"><small>04 LINE × DPRO × WEBSITE</small><h3>DPROビジネス<span class="dpro-jp-keep">ホームページ</span></h3><strong>275,000円〜</strong><p>LINE公式とDPROシステムの利用を前提とした、店舗運営連携型サイト。</p><ul><li>8〜12ページ程度</li><li>LINE / WEB予約導線</li><li>休業日・お知らせ連携</li><li>予約・相談・会員画面連携</li></ul><a class="v33-button v33-button--ghost" href="#pet-salon-hp-compare">PET SALON BUSINESS CLASS実例を見る ↓</a></article></div><p class="v33-note">※表示価格は税込です。ビジネスホームページ制作費はホームページ部分の料金です。LINE公式構築費、DPROシステム構築費、外部サービス費用は契約内容に応じて別途ご案内します。</p></div></section>
