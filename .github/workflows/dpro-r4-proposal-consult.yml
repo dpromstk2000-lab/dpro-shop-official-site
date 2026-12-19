@@ -1,0 +1,58 @@
+name: DPRO R4 proposal consultation patch
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch and validate proposal page
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, subprocess
+          p=Path('industry-proposals.html')
+          raw=p.read_bytes()
+          s=raw.decode('utf-8')
+          if 'id="dpro-r4-proposal-style"' in s:
+              print('Already patched'); exit(0)
+          assert subprocess.check_output(['git','hash-object',str(p)],text=True).strip()=='8bdb3af589169d6a38c6f4e3b8dc9d3efd17e3f0', 'Source changed; stop for review'
+          assert s.count('<article class="card"')==58
+          css='<style id="dpro-r4-proposal-style">.r4-consult{background:#103d31;color:white;padding:22px;border-radius:8px;margin:18px 0}.r4-consult p{margin:0 0 12px}.r4-consult .actions a{background:white;color:#103d31}.r4-consult .actions a:first-child{background:#06c755;color:#082b16}.actions a.r4-card-consult{background:#eef8ef;color:#17593f}@media print{.r4-consult,.r4-card-consult{display:none!important}}</style>'
+          ga='<script async src="https://www.googletagmanager.com/gtag/js?id=G-YPN3998BHG"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-YPN3998BHG");</script>'
+          panel='<section class="r4-consult"><p><strong>導入について無料で相談できます。</strong> 業種や現在の運用方法をお知らせください。相談だけでは契約になりません。</p><div class="actions"><a href="https://lin.ee/YxJGXV6D" target="_blank" rel="noopener noreferrer">LINEで無料相談する</a><a href="/contact#web-contact">WEBで相談する</a></div></section>'
+          assert s.count('</head>')==s.count('</header>')==s.count('</main>')==1
+          t=s.replace('</head>',css+ga+'</head>',1).replace('</header>','</header>'+panel,1).replace('</main>',panel+'</main>',1)
+          # Add one static consultation link per card, preserving all existing links and images.
+          def card(m):
+              x=m.group(0)
+              assert x.count('<div class="actions">')==1
+              start=x.index('<div class="actions">')
+              end=x.index('</div>',start)
+              return x[:end]+'<a class="r4-card-consult" href="/contact#web-contact">この業種について相談する</a>'+x[end:]
+          t,n=re.subn(r'<article class="card"[^>]*>.*?</article>',card,t,flags=re.S)
+          assert n==58
+          js='''<script id="dpro-r4-proposal-events">document.addEventListener('click',function(e){const a=e.target.closest('a');if(!a||typeof gtag!=='function')return;const h=a.getAttribute('href')||'';let event;if(h.startsWith('https://lin.ee/'))event='line_consult_click';else if(h==='/contact#web-contact')event='web_consult_click';else if(a.hasAttribute('download'))event='proposal_pdf_click';else if(a.textContent.trim()==='LIVE DEMO')event='live_demo_click';else if(a.classList.contains('primary')&&h.startsWith('proposal-'))event='proposal_open_click';if(event){const c=a.closest('article.card');gtag('event',event,{page_path:'/industry-proposals',industry:c?.querySelector('h2')?.textContent.trim()||'all',cta_location:c?'card':'page'});}});</script>'''
+          t=t.replace('</body>',js+'</body>',1)
+          assert t.count('class="r4-card-consult"')==58
+          assert t.count('class="r4-consult"')==2
+          assert re.findall(r'<img\b[^>]*>',s)==re.findall(r'<img\b[^>]*>',t)
+          # Exact reversibility check protects all original content.
+          restored=t.replace(css+ga,'',1).replace(panel,'',2).replace('<a class="r4-card-consult" href="/contact#web-contact">この業種について相談する</a>','').replace(js,'',1)
+          assert restored==s
+          Path('/tmp/r4-event.js').write_text(js.split('>',1)[1].rsplit('</script>',1)[0])
+          p.write_bytes(t.encode('utf-8'))
+          print('PASS: 58 cards, 2 consultation panels, original content and images preserved')
+          PY
+          if [ -f /tmp/r4-event.js ]; then node --check /tmp/r4-event.js; fi
+      - name: Commit verified change
+        run: |
+          git diff --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- industry-proposals.html
+          git commit -m 'DPRO R4: proposal consultation and click measurement'
+          git push origin HEAD:main
