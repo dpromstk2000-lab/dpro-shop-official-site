@@ -92,10 +92,17 @@
 </div>
 </section>
 
-<section class="final"><div class="shell"><small>LINE RESERVATION / DPRO SYSTEM</small><h2>LINE予約を、<strong>次の来店へ。</strong></h2><p>予約だけではなく、店舗運用までつなげたい方へ。</p></div></section>
+<section class="final"><div class="shell"><small>LINE RESERVATION / DPRO SYSTEM</small><h2>LINE予約を、<strong>次の来店へ。</strong></h2><p>予約だけではなく、店舗運用までつなげたい方へ。</p><p style="color:#d5e4db">現在の予約方法や業種をお知らせください。相談だけでは契約になりません。</p><div class="actions" style="justify-content:center;flex-wrap:wrap"><a class="primary" style="font-size:16px;padding:14px 24px" href="https://lin.ee/YxJGXV6D" target="_blank" rel="noopener noreferrer" data-dpro-event="line_consult_click">LINEで無料相談する</a><a style="font-size:16px;padding:14px 24px;color:#fff;border-color:#a4b8aa" href="/contact#web-contact" data-dpro-event="web_consult_click">WEBで相談する</a><a style="font-size:16px;padding:14px 24px;color:#fff;border-color:#a4b8aa" href="/industry-proposals" data-dpro-event="proposal_list_click">58業種の導入提案書を見る</a></div></div></section>
 </main>
 <footer><div class="shell foot"><b>DPRO SHOP</b><nav><a href="reservation">予約システム</a><a href="waiting-system">順番待ち・受付</a><a href="customer-management">店舗向け顧客管理</a><a href="line-build">LINE構築</a></nav><span>© DPRO SHOP</span></div></footer>
 <script src="line-reservation.js?v=1.0.0"></script>
 <script defer src="dpro-r10c-header.js?v=20261214-square-r4" data-dpro-r10c-loader="1"></script>
+<script id="dpro-r4-click-measurement">
+document.addEventListener('click',function(e){
+  var a=e.target.closest('a[data-dpro-event]');
+  if(!a || typeof window.gtag!=='function') return;
+  window.gtag('event',a.dataset.dproEvent,{page_path:'/line-reservation',cta_location:'final'});
+});
+</script>
 </body>
 </html>
