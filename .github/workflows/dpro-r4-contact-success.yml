@@ -1,0 +1,42 @@
+name: DPRO R4 contact success measurement
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch and validate
+        run: |
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          import subprocess
+          j=Path('contact-web.js')
+          h=Path('contact.html')
+          assert subprocess.check_output(['git','hash-object',str(j)],text=True).strip()=='27e0ff531e1590684a9e10ec588b2890a5ff11f6'
+          assert subprocess.check_output(['git','hash-object',str(h)],text=True).strip()=='b66300da7997521dde5b047aa0c2fed9e79ffd61'
+          s=j.read_bytes()
+          anchor=b'      form.reset();'
+          assert s.count(anchor)==1
+          addition=b"      try { if (typeof window.gtag === 'function') window.gtag('event', 'web_contact_success', {page_path: '/contact'}); } catch {}\n"
+          assert b'web_contact_success' not in s
+          j.write_bytes(s.replace(anchor,addition+anchor))
+          old=b'contact-web.js?v=DPRO-CONTACT-WEB-20260814-R2'
+          t=h.read_bytes()
+          assert t.count(old)==1
+          h.write_bytes(t.replace(old,b'contact-web.js?v=DPRO-CONTACT-WEB-20260814-R2-r4'))
+          assert j.read_bytes().replace(addition,b'')==s
+          assert h.read_bytes().replace(b'contact-web.js?v=DPRO-CONTACT-WEB-20260814-R2-r4',old)==t
+          PYCODE
+          node --check contact-web.js
+          git diff --check
+      - name: Commit validated patch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add contact-web.js contact.html
+          git commit -m 'R4 measure successful web contact submissions'
+          git push origin HEAD:main
