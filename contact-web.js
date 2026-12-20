@@ -178,6 +178,7 @@
         throw new Error(data.error || `submit_http_${response.status}`);
       }
 
+      try { if (typeof window.gtag === 'function') window.gtag('event', 'web_contact_success', {page_path: '/contact'}); } catch {}
       form.reset();
       setStatus("送信しました。内容を確認し、DPRO SHOPからご連絡します。", "success");
       resetTurnstile();
