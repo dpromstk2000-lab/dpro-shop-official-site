@@ -1,3 +1,4 @@
+# R5 QA PASS - Pages publication
 name: DPRO R5 proposal link repair
 on:
   workflow_dispatch:
