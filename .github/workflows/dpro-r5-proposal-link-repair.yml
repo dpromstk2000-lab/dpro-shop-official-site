@@ -1,0 +1,113 @@
+name: DPRO R5 proposal link repair
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch and validate 58 industry cards
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from collections import Counter
+          import re
+          from urllib.parse import urlsplit
+          p=Path("industry-proposals.html")
+          s=p.read_bytes().decode("utf-8")
+          base="https://dpro-shop.com"
+          expected=['yakiniku', 'bakery', 'cake', 'takeout', 'izakaya', 'car-service', 'used-car', 'eye-salon', 'cosmetics', 'esthe', 'yoga', 'gym', 'nail', 'hair', 'salon', 'flower-shop', 'repair', 'green-rental', 'photo-studio', 'pet-salon', 'estate', 'reform', 'construction', 'landscape-exterior', 'disposal', 'cleaning', 'housekeep', 'pest-env', 'school', 'gakudo', 'stay', 'shiho', 'gyosei', 'sharoushi', 'chosashi', 'tax-accounting', 'funeral', 'buyback', 'clinic-shuttle', 'medical', 'visit-ahaki', 'osteopathic', 'vet', 'dental', 'dayservice', 'home-nursing', 'homecare', 'btype', 'houkago-dayservice', 'careplan', 'welfare-equipment', 'sodan', 'caretaxi', 'senior-meal-delivery', 'shuttle', 'salesnavi', 'maintenance', 'order']
+          assert len(re.findall(r'<article class="card"\b|<article class="card"(?=[ >])',s))==58, "Card count changed"
+          features=re.compile(r'(<a\b[^>]*?\bhref=")(?P<url>(?:https://dpro-shop\.com)?/systems/[a-z0-9-]+)("([^>]*?)>\s*機能・サービス内容を見る\s*</a>)')
+          consult=re.compile(r'(<a\b[^>]*?\bhref=")(?P<url>(?:https://dpro-shop\.com)?/contact#web-contact)("([^>]*?)>\s*(?:この業種について相談する|WEBで相談する)\s*</a>)')
+          f=list(features.finditer(s)); c=list(consult.finditer(s))
+          assert len(f)==58 and len(c)==60, "Unexpected button count"
+          assert Counter(urlsplit(x.group("url")).path for x in f)==Counter("/systems/"+slug for slug in expected), "Unexpected product URL mapping"
+          cards=re.findall(r'<article class="card"[^>]*>.*?</article>',s,re.S)
+          assert len(cards)==58 and all(len(features.findall(x))==1 and len(consult.findall(x))==1 for x in cards), "Card links changed"
+          assert s.count('id="dpro-r4-proposal-events"')==1
+          old="h==='/contact#web-contact'"
+          new="(h==='https://dpro-shop.com/contact#web-contact'||h==='/contact#web-contact')"
+          t=s
+          # Normalize only these two button groups. Keep paths, order and all other markup.
+          def absolute(m):
+              u=m.group("url")
+              return m.group(1)+(u if u.startswith("https://") else base+u)+m.group(3)
+          t=features.sub(absolute,t)
+          t=consult.sub(absolute,t)
+          if new not in t:
+              assert t.count(old)==1, "Analytics expression changed"
+              t=t.replace(old,new,1)
+          ff=list(features.finditer(t)); cc=list(consult.finditer(t))
+          assert len(ff)==58 and len(cc)==60
+          assert all(m.group("url").startswith(base+"/") for m in ff+cc)
+          assert 'id="dpro-r4-proposal-events"' in t and new in t
+          # Normalize only allowed edits in both versions; everything else must be byte-identical.
+          def normalized(x):
+              x=features.sub(lambda m:m.group(1)+urlsplit(m.group("url")).path+m.group(3),x)
+              x=consult.sub(lambda m:m.group(1)+"/contact#web-contact"+m.group(3),x)
+              return x.replace(new,old)
+          assert normalized(s)==normalized(t), "Unexpected modification"
+          js=re.search(r'<script id="dpro-r4-proposal-events">(.*?)</script>',t,re.S)
+          assert js
+          Path("/tmp/dpro-r5-event.js").write_text(js.group(1),encoding="utf-8")
+          Path("/tmp/dpro-r5-links.txt").write_text("\n".join(sorted({m.group("url") for m in ff+cc}))+"\n",encoding="utf-8")
+          p.write_bytes(t.encode("utf-8"))
+          print("PASS: 58 feature links, 58 card consultation links, 2 page consultation links; content unchanged")
+          PY
+          node --check /tmp/dpro-r5-event.js
+      - name: Verify all official destination URLs before commit
+        run: |
+          python3 - <<'PY'
+          from concurrent.futures import ThreadPoolExecutor
+          from urllib.request import Request, urlopen
+          from urllib.parse import urlsplit, urldefrag
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Page(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.ids=set(); self.title=[]; self.in_title=False
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if "id" in a: self.ids.add(a["id"])
+                  if tag=="title": self.in_title=True
+              def handle_endtag(self,tag):
+                  if tag=="title": self.in_title=False
+              def handle_data(self,data):
+                  if self.in_title: self.title.append(data)
+          def verify(url):
+              try:
+                  target,fragment=urldefrag(url)
+                  with urlopen(Request(target,headers={"User-Agent":"DPRO-Link-QA/1.0"}),timeout=25) as r:
+                      assert r.status==200, f"HTTP {r.status}"
+                      final=urlsplit(r.geturl()); original=urlsplit(target)
+                      assert final.scheme=="https" and final.hostname in ("dpro-shop.com","www.dpro-shop.com"), f"Unexpected redirect: {r.geturl()}"
+                      assert final.path.rstrip("/") in (original.path.rstrip("/"),original.path.rstrip("/")+".html",original.path.rstrip("/")+"/index.html"), f"Unexpected path: {final.path}"
+                      assert "text/html" in r.headers.get("Content-Type",""), "Not HTML"
+                      page=Page(); page.feed(r.read().decode("utf-8",errors="replace"))
+                      title="".join(page.title).strip()
+                      assert title and "404" not in title, f"Invalid title: {title}"
+                      if fragment: assert fragment in page.ids, f"Missing anchor: {fragment}"
+                      return (url,True,title)
+              except Exception as e:
+                  return (url,False,str(e))
+          urls=Path("/tmp/dpro-r5-links.txt").read_text().splitlines()
+          assert len(urls)==59
+          with ThreadPoolExecutor(max_workers=6) as pool:
+              results=list(pool.map(verify,urls))
+          for url,ok,detail in results: print(("PASS" if ok else "FAIL"),url,detail)
+          assert all(ok for _,ok,_ in results), "Public link QA failed; no commit"
+          print("PASS: 59 unique official URLs")
+          PY
+      - name: Commit verified link repair
+        run: |
+          git diff --quiet && exit 0
+          test "$(git diff --name-only)" = industry-proposals.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- industry-proposals.html
+          git commit -m 'DPRO R5: fix official product and consultation URLs'
+          git push origin HEAD:main
