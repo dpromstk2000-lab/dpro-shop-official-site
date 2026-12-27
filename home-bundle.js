@@ -1,7 +1,7 @@
 /* DPRO SHOP TOP HOME BUNDLE R2 / 2026-09-21 */
 
 window.DPRO_SITE_CONFIG = Object.freeze({
-  productCount: 58,
+  productCount: 59,
   identity: Object.freeze({ official: 'blue', product: 'red' }),
   urls: Object.freeze({
     lineConsult: 'https://lin.ee/YxJGXV6D',
@@ -118,13 +118,13 @@ window.DPRO_SITE_CONFIG = Object.freeze({
         <header class="dpro-proof-v1__head">
           <p class="dpro-proof-v1__eyebrow">COMPLETED PRODUCT PROOF / BEFORE CONSULTATION</p>
           <h2 id="${section.id}-title">相談する前に、<em>完成済みの実画面</em>を確認できます。</h2>
-          <p>DPRO SHOPはサービスの説明だけではありません。業種別に登録した58製品をPRODUCT SITEで公開し、対応製品では実際の画面や公開LIVE DEMOまで確認できます。</p>
+          <p>DPRO SHOPはサービスの説明だけではありません。業種別に登録した59製品をPRODUCT SITEで公開し、対応製品では実際の画面や公開LIVE DEMOまで確認できます。</p>
         </header>
         <div class="dpro-proof-v1__facts">
-          <article class="dpro-proof-v1__fact"><small>PRODUCT CATALOG</small><strong>58製品</strong><p>業種別の登録DPROシステムを一覧で確認。</p></article>
+          <article class="dpro-proof-v1__fact"><small>PRODUCT CATALOG</small><strong>59製品</strong><p>業種別の登録DPROシステムを一覧で確認。</p></article>
           <article class="dpro-proof-v1__fact"><small>REAL SCREENS</small><strong>実画面を公開</strong><p>PC・スマホ・iPadなど、製品ごとの画面を確認。</p></article>
           <article class="dpro-proof-v1__fact"><small>PUBLIC LIVE DEMO</small><strong>触って確認</strong><p>対応製品は公開LIVE DEMOから操作イメージを確認。</p></article>
-          <article class="dpro-proof-v1__fact"><small>CATALOG EXPANSION</small><strong>DPRO MEDICAL</strong><p>医療向けDPRO MEDICALも58製品カタログに含まれます。</p></article>
+          <article class="dpro-proof-v1__fact"><small>CATALOG EXPANSION</small><strong>DPRO MEDICAL</strong><p>医療向けDPRO MEDICALも59製品カタログに含まれます。</p></article>
         </div>
         <div class="dpro-proof-v1__actions">
           <a class="is-official" href="${options.systemsHref || 'systems/'}">料金・導入ガイドを見る</a>
@@ -193,10 +193,10 @@ window.DPRO_SITE_CONFIG = Object.freeze({
     const bridge = document.querySelector('.v33-product-bridge');
     if (!bridge || bridge.querySelector('.dpro-proof-v1__inline')) return;
     const p = bridge.querySelector('p');
-    if (p) p.textContent = '料金と提供条件を確認したら、相談前にPRODUCT SITEで登録済み58製品の実画面・公開LIVE DEMOを確認できます。';
+    if (p) p.textContent = '料金と提供条件を確認したら、相談前にPRODUCT SITEで登録済み59製品の実画面・公開LIVE DEMOを確認できます。';
     const tags = document.createElement('div');
     tags.className = 'dpro-proof-v1__inline';
-    tags.innerHTML = '<span>58製品</span><span>実画面公開</span><span>公開LIVE DEMO</span><span>DPRO MEDICAL掲載</span>';
+    tags.innerHTML = '<span>59製品</span><span>実画面公開</span><span>公開LIVE DEMO</span><span>DPRO MEDICAL掲載</span>';
     const actions = bridge.querySelector('.v33-actions');
     (actions || bridge).insertAdjacentElement(actions ? 'beforebegin' : 'beforeend', tags);
   }
