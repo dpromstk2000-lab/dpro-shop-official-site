@@ -54,7 +54,7 @@ function render(){
     const direct=document.createElement('a');
     direct.className='dp-direct';
     direct.href=url(id?'proposal-'+id+'.html':'industry-proposals');
-    direct.textContent=id?'この業種の導入提案書を見る →':'58業種の導入提案書を見る →';
+    direct.textContent=id?'この業種の導入提案書を見る →':'59業種の導入提案書を見る →';
     title.after(direct);
   }
   const button=document.createElement('button');button.className='dpro-r10c-menu';button.type='button';button.setAttribute('aria-controls','dpro-r10c-nav');button.setAttribute('aria-expanded','false');button.setAttribute('aria-label','メニューを開く');button.textContent='☰ メニュー';inner.append(button);
